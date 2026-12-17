@@ -1,0 +1,79 @@
+# Sistem Dokumentasi Gigi: Specification
+
+A web app for a small research team to store respondents and dental (plaque) photos from examinations. PHP Index scores are calculated outside the system and entered by hand; the app stores, organizes, searches, analyzes and exports the data.
+
+The client-facing version of this spec (Bahasa Indonesia) lives in the project's Google Drive folder, together with the progress tracker. Keep the two in sync when scope changes.
+
+## Overview
+
+- **Users:** a small research team (likely one person). No public registration; existing users add new accounts.
+- **Stack:** Laravel, Inertia, React, TypeScript, Tailwind, shadcn/ui, MySQL (SQLite locally and in tests).
+- **Hosting:** Hostinger Premium (shared hosting, not a VPS). Deployment is planned after development.
+- **Locale:** UI in Bahasa Indonesia, dates as dd/mm/yyyy, timezone Asia/Makassar (WITA).
+- **Design:** the client mockups are rough references only; the final UI/UX is designed separately.
+
+## Data model
+
+```
+Location (master)
+└── Respondent (master): always examined at its own location
+    └── Examination: one check-up of one respondent on one date
+        ├── Folder (optional, nested up to 3 levels)
+        │   └── Photo (with notes)
+        └── Photo (with notes), directly on the examination
+```
+
+| Table | Main columns |
+|---|---|
+| `locations` | name (unique), address |
+| `respondents` | code (auto, `R-001`), name, gender (`L`/`P`), birth_date, location_id, notes, soft deletes |
+| `examinations` | respondent_id, examined_at, php_score, php_category, notes, created_by, soft deletes |
+| `examination_folders` | examination_id, parent_id, depth (1 to 3), name, php_score, php_category, sort_order |
+| `examination_photos` | examination_id, folder_id, path, thumb_path, original_name, mime, size, width, height, notes, sort_order |
+
+### Rules
+
+1. **PHP Index:** an examination is treated like a folder.
+   - With no folders, the PHP Index is entered on the examination.
+   - With folders, the PHP Index is entered on each first-level folder. Deeper folders have no PHP Index. The examination-level score is hidden while folders exist.
+   - The PHP Index is optional on save and can be filled in later.
+2. **PHP category** is derived from the score: Sangat Baik (0), Baik (0.1 to 1.7), Sedang (1.8 to 3.4), Buruk (3.5 to 5). The ranges may be adjusted to the study's reference.
+3. **Photos** may sit directly on an examination even when it has folders.
+4. **Folders** nest up to 3 levels. Suggested names: `pre`, `post` (free text).
+5. **Deleting a folder** moves its contents (subfolders and photos) up one level, after confirmation. Deleting a first-level folder drops its PHP Index.
+6. **Respondents:** required fields are name, gender, birth date and location; notes are optional. Age is never entered: it is calculated from the birth date and the examination date and shown read-only.
+7. **Respondent codes** (`R-001`, `R-002`, ...) are one sequence across all locations.
+8. **Same-day examinations** of the same respondent are allowed, with a possible-duplicate warning.
+9. **Analysis data points:** taken per examination. An examination without folders gives one PHP data point; one with folders gives one per first-level folder. Data is not grouped by folder name.
+
+## Pages
+
+1. **Login** and forgot password. No register page.
+2. **Beranda:** totals (respondents, examinations, photos, locations), average PHP Index, latest uploads.
+3. **Input Pemeriksaan** (mobile-first):
+   - Searchable respondent select; typing a new name creates a respondent. The respondent form (shared with the Responden page) is shown inline: empty for a new respondent, prefilled for an existing one.
+   - Location select that works the same way and adds new names to the location master.
+   - Date, PHP Index (optional), notes. Warns when the respondent already has an examination on that date.
+   - Folders (up to 3 levels), photos from **Kamera** or **Galeri**, notes per photo, preview, reorder, remove, upload progress.
+   - Success screen.
+4. **Storage Data:** examinations datatable with table and gallery views, detail panel, filters (name/code, date range, location, PHP category), bulk export and delete, photo lightbox.
+5. **Examination detail/edit:** add photos, rename folders, move photos with a "Pindah ke folder" menu.
+6. **Responden:** datatable, shared form, detail page with examination history.
+7. **Analisis:** average PHP per location, category distribution per location, PHP trend over examinations, examinations per period; filters for location and date range.
+8. **Master Lokasi:** CRUD with respondent counts; locations in use cannot be deleted.
+9. **Pengaturan:** profile, password, team members.
+
+## Photos and privacy
+
+- Stored on a private disk and served only to signed-in users through a controller. No public URLs.
+- Compressed in the browser before upload (about 1 to 2 MB), then re-encoded on the server, which also strips EXIF data (including GPS) and creates a thumbnail.
+
+## Export
+
+Excel, one row per PHP data point (examination, or first-level folder), with respondent, location, date, PHP Index, category and photo count.
+
+## Out of scope for now
+
+- Photo ZIP download and PDF reports.
+- Drag-and-drop to move photos.
+- Deployment (planned after development).
