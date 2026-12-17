@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import locationRoutes from '@/routes/locations';
 import { type LocationOption } from '@/types';
 import { Check, ChevronsUpDown, LoaderCircle, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -37,7 +38,7 @@ export function LocationCombobox({ id, value, onChange, invalid }: LocationCombo
         const controller = new AbortController();
         const timeout = setTimeout(() => {
             setLoading(true);
-            fetch(route('locations.options', { search }), { headers: { Accept: 'application/json' }, signal: controller.signal })
+            fetch(locationRoutes.options.url({ query: { search } }), { headers: { Accept: 'application/json' }, signal: controller.signal })
                 .then((response) => response.json())
                 .then((data: LocationOption[]) => setOptions(data))
                 .catch(() => {})

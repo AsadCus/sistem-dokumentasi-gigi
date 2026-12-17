@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\Gender;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\RespondentFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +16,7 @@ use Illuminate\Support\Carbon;
 class Respondent extends Model
 {
     /** @use HasFactory<RespondentFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, RecordsActivity, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -22,6 +24,7 @@ class Respondent extends Model
         'birth_date',
         'location_id',
         'notes',
+        'created_by',
     ];
 
     protected function casts(): array
@@ -52,6 +55,24 @@ class Respondent extends Model
         $date = $date ? Carbon::parse($date) : Carbon::today();
 
         return (int) $this->birth_date->diffInYears($date);
+    }
+
+    /**
+     * Respondents the user may see: all of them for an admin, otherwise only their own.
+     *
+     * @param  Builder<Respondent>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if (! $user->isAdmin()) {
+            $query->where('created_by', $user->id);
+        }
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /** @return BelongsTo<Location, $this> */

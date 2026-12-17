@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\Gender;
 use App\Models\Location;
 use App\Models\Respondent;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,6 +23,7 @@ class RespondentFactory extends Factory
             'birth_date' => fake()->dateTimeBetween('-15 years', '-6 years'),
             'location_id' => Location::factory(),
             'notes' => null,
+            'created_by' => User::factory(),
         ];
     }
 }

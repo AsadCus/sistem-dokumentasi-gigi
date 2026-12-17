@@ -17,7 +17,7 @@ class LocationTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
     }
 
     public function test_index_searches_sorts_and_counts_respondents(): void

@@ -1,15 +1,16 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataTable } from '@/components/data-table';
+import { FormField } from '@/components/form-field';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
+import locationRoutes from '@/routes/locations';
+import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem, type Location, type Paginated, type TableFilters } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
@@ -43,7 +44,10 @@ export default function LocationsIndex({ locations, filters }: Props) {
                 header: 'Responden',
                 cell: ({ row }) =>
                     row.original.respondents_count > 0 ? (
-                        <Link href={route('respondents.index', { location: row.original.id })} className="underline-offset-4 hover:underline">
+                        <Link
+                            href={respondentRoutes.index.url({ query: { location: row.original.id } })}
+                            className="underline-offset-4 hover:underline"
+                        >
                             {row.original.respondents_count}
                         </Link>
                     ) : (
@@ -72,7 +76,7 @@ export default function LocationsIndex({ locations, filters }: Props) {
 
     const destroy = () => {
         if (!deleting) return;
-        router.delete(route('locations.destroy', deleting.id), {
+        router.delete(locationRoutes.destroy.url(deleting.id), {
             preserveScroll: true,
             onStart: () => setDeletingNow(true),
             onFinish: () => {
@@ -93,7 +97,7 @@ export default function LocationsIndex({ locations, filters }: Props) {
                     columns={columns}
                     data={locations}
                     filters={filters}
-                    url={route('locations.index')}
+                    url={locationRoutes.index.url()}
                     searchPlaceholder="Cari nama atau alamat..."
                     emptyMessage="Belum ada lokasi."
                     actions={
@@ -189,9 +193,9 @@ function LocationFormDialog({ location, onClose }: { location: Location | 'new' 
         };
 
         if (current) {
-            patch(route('locations.update', current.id), options);
+            patch(locationRoutes.update.url(current.id), options);
         } else {
-            post(route('locations.store'), options);
+            post(locationRoutes.store.url(), options);
         }
     };
 
@@ -201,29 +205,23 @@ function LocationFormDialog({ location, onClose }: { location: Location | 'new' 
                 <form onSubmit={submit} className="space-y-6">
                     <DialogHeader>
                         <DialogTitle>{isNew ? 'Tambah lokasi' : 'Ubah lokasi'}</DialogTitle>
-                        <DialogDescription>Nama lokasi harus unik.</DialogDescription>
+                        <DialogDescription>Lokasi dipakai bersama oleh semua anggota tim. Nama lokasi harus unik.</DialogDescription>
                     </DialogHeader>
 
                     <div className="grid gap-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="location-name">Nama lokasi</Label>
+                        <FormField label="Nama lokasi" htmlFor="location-name" required error={errors.name} example="SLBN 2 Makassar">
                             <Input
                                 id="location-name"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                placeholder="Misalnya SLBN 2 Makassar"
+                                placeholder="Nama sekolah atau tempat pemeriksaan"
                                 autoFocus
                                 required
                             />
-                            <InputError message={errors.name} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="location-address">
-                                Alamat <span className="text-muted-foreground font-normal">(opsional)</span>
-                            </Label>
+                        </FormField>
+                        <FormField label="Alamat" htmlFor="location-address" error={errors.address}>
                             <Input id="location-address" value={data.address} onChange={(e) => setData('address', e.target.value)} />
-                            <InputError message={errors.address} />
-                        </div>
+                        </FormField>
                     </div>
 
                     <DialogFooter className="gap-2">

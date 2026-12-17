@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\ExaminationPhotoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ExaminationPhoto extends Model
 {
     /** @use HasFactory<ExaminationPhotoFactory> */
-    use HasFactory;
+    use HasFactory, RecordsActivity;
 
     protected $fillable = [
         'examination_id',

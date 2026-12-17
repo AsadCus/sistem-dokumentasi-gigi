@@ -6,7 +6,9 @@ The client-facing version of this spec (Bahasa Indonesia) lives in the project's
 
 ## Overview
 
-- **Users:** a small research team (likely one person). No public registration; existing users add new accounts.
+- **Users:** a small research team. No public registration; admins add new accounts.
+- **Roles:** `admin` sees all data and manages team members; `peneliti` (researcher) records respondents and examinations and sees only the respondents they recorded, with those respondents' examinations. Locations are shared by everyone.
+- **Audit trail:** every create, change and delete of research data and user accounts is logged with the user who made it (spatie/laravel-activitylog).
 - **Stack:** Laravel, Inertia, React, TypeScript, Tailwind, shadcn/ui, MySQL (SQLite locally and in tests).
 - **Hosting:** Hostinger Premium (shared hosting, not a VPS). Deployment is planned after development.
 - **Locale:** UI in Bahasa Indonesia, dates as dd/mm/yyyy, timezone Asia/Makassar (WITA).
@@ -26,7 +28,8 @@ Location (master)
 | Table | Main columns |
 |---|---|
 | `locations` | name (unique), address |
-| `respondents` | code (auto, `R-001`), name, gender (`L`/`P`), birth_date, location_id, notes, soft deletes |
+| `users` | name, email, password, role (`admin`/`peneliti`) |
+| `respondents` | code (auto, `R-001`), name, gender (`L`/`P`), birth_date, location_id, notes, created_by (owner), soft deletes |
 | `examinations` | respondent_id, examined_at, php_score, php_category, notes, created_by, soft deletes |
 | `examination_folders` | examination_id, parent_id, depth (1 to 3), name, php_score, php_category, sort_order |
 | `examination_photos` | examination_id, folder_id, path, thumb_path, original_name, mime, size, width, height, notes, sort_order |
@@ -61,7 +64,7 @@ Location (master)
 6. **Responden:** datatable, shared form, detail page with examination history.
 7. **Analisis:** average PHP per location, category distribution per location, PHP trend over examinations, examinations per period; filters for location and date range.
 8. **Master Lokasi:** CRUD with respondent counts; locations in use cannot be deleted.
-9. **Pengaturan:** profile, password, team members.
+9. **Pengaturan:** profile, password, appearance; team members (admin only, with a role per member). A member who still owns respondents cannot be deleted.
 
 ## Photos and privacy
 

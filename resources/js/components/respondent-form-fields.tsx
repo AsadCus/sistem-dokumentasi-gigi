@@ -1,7 +1,6 @@
-import InputError from '@/components/input-error';
+import { FormField } from '@/components/form-field';
 import { LocationCombobox, type LocationValue } from '@/components/location-combobox';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ageOn, today } from '@/lib/format';
@@ -63,8 +62,7 @@ export function RespondentFormFields({ data, setData, errors, locationLabel, age
 
     return (
         <div className="grid gap-5">
-            <div className="grid gap-2">
-                <Label htmlFor="name">Nama</Label>
+            <FormField label="Nama" htmlFor="name" required error={errors.name} hint="Nama asli responden." example="Ahmad">
                 <Input
                     id="name"
                     value={data.name}
@@ -74,12 +72,10 @@ export function RespondentFormFields({ data, setData, errors, locationLabel, age
                     disabled={disabled}
                     required
                 />
-                <InputError message={errors.name} />
-            </div>
+            </FormField>
 
             <div className="grid gap-5 sm:grid-cols-2">
-                <div className="grid gap-2">
-                    <Label htmlFor="gender">Jenis kelamin</Label>
+                <FormField label="Jenis kelamin" htmlFor="gender" required error={errors.gender}>
                     <Select value={data.gender} onValueChange={(value) => setData('gender', value as Gender)} disabled={disabled}>
                         <SelectTrigger id="gender">
                             <SelectValue placeholder="Pilih jenis kelamin" />
@@ -89,24 +85,33 @@ export function RespondentFormFields({ data, setData, errors, locationLabel, age
                             <SelectItem value="P">Perempuan</SelectItem>
                         </SelectContent>
                     </Select>
-                    <InputError message={errors.gender} />
-                </div>
+                </FormField>
 
-                <div className="grid gap-2">
-                    <Label htmlFor="location">Lokasi</Label>
+                <FormField
+                    label="Lokasi"
+                    htmlFor="location"
+                    required
+                    error={errors.location_id ?? errors.location_name}
+                    hint="Tempat responden diperiksa. Ketik nama baru untuk menambah lokasi."
+                    example="SLBN 2 Makassar"
+                >
                     <LocationCombobox
                         id="location"
                         value={location}
                         onChange={setLocation}
                         invalid={Boolean(errors.location_id || errors.location_name)}
                     />
-                    <InputError message={errors.location_id ?? errors.location_name} />
-                </div>
+                </FormField>
             </div>
 
             <div className="grid grid-cols-[1fr_7rem] gap-5">
-                <div className="grid gap-2">
-                    <Label htmlFor="birth_date">Tanggal lahir</Label>
+                <FormField
+                    label="Tanggal lahir"
+                    htmlFor="birth_date"
+                    required
+                    error={errors.birth_date}
+                    hint="Umur dihitung otomatis dari tanggal ini."
+                >
                     <Input
                         id="birth_date"
                         type="date"
@@ -116,19 +121,14 @@ export function RespondentFormFields({ data, setData, errors, locationLabel, age
                         disabled={disabled}
                         required
                     />
-                    <InputError message={errors.birth_date} />
-                </div>
+                </FormField>
 
-                <div className="grid gap-2">
-                    <Label htmlFor="age">Umur</Label>
+                <FormField label="Umur" htmlFor="age" auto hint="Dihitung dari tanggal lahir, tidak bisa diubah.">
                     <Input id="age" value={age !== null ? `${age} tahun` : ''} placeholder="Otomatis" disabled readOnly />
-                </div>
+                </FormField>
             </div>
 
-            <div className="grid gap-2">
-                <Label htmlFor="notes">
-                    Catatan <span className="text-muted-foreground font-normal">(opsional)</span>
-                </Label>
+            <FormField label="Catatan" htmlFor="notes" error={errors.notes} example="Kelas 4">
                 <Textarea
                     id="notes"
                     value={data.notes}
@@ -137,8 +137,7 @@ export function RespondentFormFields({ data, setData, errors, locationLabel, age
                     disabled={disabled}
                     rows={3}
                 />
-                <InputError message={errors.notes} />
-            </div>
+            </FormField>
         </div>
     );
 }

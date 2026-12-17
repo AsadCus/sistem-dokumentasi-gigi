@@ -2,6 +2,7 @@ import { LucideIcon } from 'lucide-react';
 
 export interface Auth {
     user: User;
+    can: { manageUsers: boolean };
 }
 
 export interface BreadcrumbItem {
@@ -72,6 +73,7 @@ export interface Respondent {
     age: number;
     location: LocationOption;
     notes: string | null;
+    created_by: { id: number; name: string } | null;
 }
 
 export interface User {
@@ -79,6 +81,7 @@ export interface User {
     name: string;
     email: string;
     avatar?: string;
+    role: 'admin' | 'peneliti';
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

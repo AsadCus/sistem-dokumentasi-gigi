@@ -11,6 +11,7 @@ use App\Models\Respondent;
 use App\Support\TableQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,7 +29,8 @@ class RespondentController extends Controller
         ]);
 
         $respondents = Respondent::query()
-            ->with('location:id,name')
+            ->visibleTo($request->user())
+            ->with(['location:id,name', 'creator:id,name'])
             ->withCount('examinations')
             ->withMax('examinations as last_examined_at', 'examined_at')
             ->when($table->search, fn ($query, $search) => $query->where(fn ($query) => $query
@@ -71,7 +73,10 @@ class RespondentController extends Controller
 
     public function store(RespondentRequest $request): RedirectResponse
     {
-        $respondent = Respondent::create($request->respondentData());
+        $respondent = Respondent::create([
+            ...$request->respondentData(),
+            'created_by' => $request->user()->id,
+        ]);
 
         return to_route('respondents.show', $respondent)
             ->with('success', "Responden {$respondent->fresh()->code} ditambahkan.");
@@ -79,7 +84,9 @@ class RespondentController extends Controller
 
     public function show(Respondent $respondent): Response
     {
-        $respondent->load('location:id,name');
+        Gate::authorize('view', $respondent);
+
+        $respondent->load(['location:id,name', 'creator:id,name']);
 
         $examinations = $respondent->examinations()
             ->withCount(['photos', 'folders'])
@@ -105,7 +112,9 @@ class RespondentController extends Controller
 
     public function edit(Respondent $respondent): Response
     {
-        $respondent->load('location:id,name');
+        Gate::authorize('update', $respondent);
+
+        $respondent->load(['location:id,name', 'creator:id,name']);
 
         return Inertia::render('respondents/edit', [
             'respondent' => $this->respondentData($respondent),
@@ -114,6 +123,8 @@ class RespondentController extends Controller
 
     public function update(RespondentRequest $request, Respondent $respondent): RedirectResponse
     {
+        Gate::authorize('update', $respondent);
+
         $respondent->update($request->respondentData());
 
         return to_route('respondents.show', $respondent)->with('success', 'Data responden diperbarui.');
@@ -121,6 +132,8 @@ class RespondentController extends Controller
 
     public function destroy(Respondent $respondent): RedirectResponse
     {
+        Gate::authorize('delete', $respondent);
+
         $respondent->delete();
 
         return to_route('respondents.index')->with('success', "Responden {$respondent->code} dihapus.");
@@ -141,6 +154,7 @@ class RespondentController extends Controller
             'age' => $respondent->ageOn(),
             'location' => ['id' => $respondent->location->id, 'name' => $respondent->location->name],
             'notes' => $respondent->notes,
+            'created_by' => $respondent->creator ? ['id' => $respondent->creator->id, 'name' => $respondent->creator->name] : null,
         ];
     }
 

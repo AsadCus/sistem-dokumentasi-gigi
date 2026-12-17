@@ -17,8 +17,9 @@ class LocationController extends Controller
     {
         $table = TableQuery::fromRequest($request, ['name', 'respondents_count', 'created_at'], 'name');
 
+        // Locations are shared master data; the respondent count only covers what the user may see.
         $locations = Location::query()
-            ->withCount('respondents')
+            ->withCount(['respondents' => fn ($respondents) => $respondents->visibleTo($request->user())])
             ->when($table->search, fn ($query, $search) => $query->where(fn ($query) => $query
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('address', 'like', "%{$search}%")))

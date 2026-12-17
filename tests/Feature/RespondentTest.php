@@ -21,7 +21,7 @@ class RespondentTest extends TestCase
         parent::setUp();
 
         Carbon::setTestNow('2026-12-17 10:00:00');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
     }
 
     public function test_guests_are_redirected_to_login(): void

@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
-import { type BreadcrumbItem, type LocationOption, type Paginated, type Respondent, type TableFilters } from '@/types';
-import { Head, Link, router } from '@inertiajs/react';
+import respondentRoutes from '@/routes/respondents';
+import { type BreadcrumbItem, type LocationOption, type Paginated, type Respondent, type SharedData, type TableFilters } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
@@ -24,6 +25,8 @@ interface Props {
 const ALL = 'all';
 
 export default function RespondentsIndex({ respondents, filters, locations }: Props) {
+    const isAdmin = usePage<SharedData>().props.auth.user.role === 'admin';
+
     const columns = useMemo<ColumnDef<RespondentRow, unknown>[]>(
         () => [
             {
@@ -77,8 +80,19 @@ export default function RespondentsIndex({ respondents, filters, locations }: Pr
                 cell: ({ row }) => formatDate(row.original.last_examined_at),
                 meta: { className: 'hidden lg:table-cell' },
             },
+            ...(isAdmin
+                ? [
+                      {
+                          id: 'created_by',
+                          header: 'Dicatat oleh',
+                          enableSorting: false,
+                          cell: ({ row }) => <span className="text-muted-foreground">{row.original.created_by?.name ?? '-'}</span>,
+                          meta: { className: 'hidden xl:table-cell' },
+                      } satisfies ColumnDef<RespondentRow, unknown>,
+                  ]
+                : []),
         ],
-        [],
+        [isAdmin],
     );
 
     return (
@@ -92,10 +106,10 @@ export default function RespondentsIndex({ respondents, filters, locations }: Pr
                     columns={columns}
                     data={respondents}
                     filters={filters}
-                    url={route('respondents.index')}
+                    url={respondentRoutes.index.url()}
                     searchPlaceholder="Cari nama atau kode..."
                     emptyMessage="Belum ada responden."
-                    onRowClick={(row) => router.visit(route('respondents.show', row.id))}
+                    onRowClick={(row) => router.visit(respondentRoutes.show.url(row.id))}
                     toolbar={(update) => (
                         <>
                             <Select
@@ -128,7 +142,7 @@ export default function RespondentsIndex({ respondents, filters, locations }: Pr
                     )}
                     actions={
                         <Button asChild>
-                            <Link href={route('respondents.create')}>
+                            <Link href={respondentRoutes.create.url()}>
                                 <Plus className="h-4 w-4" />
                                 Tambah responden
                             </Link>

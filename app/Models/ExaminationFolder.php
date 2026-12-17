@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PhpCategory;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\ExaminationFolderFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 class ExaminationFolder extends Model
 {
     /** @use HasFactory<ExaminationFolderFactory> */
-    use HasFactory;
+    use HasFactory, RecordsActivity;
 
     public const MAX_DEPTH = 3;
 

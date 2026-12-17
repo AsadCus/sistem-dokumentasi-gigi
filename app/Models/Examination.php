@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\PhpCategory;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\ExaminationFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +16,7 @@ use Illuminate\Support\Collection;
 class Examination extends Model
 {
     /** @use HasFactory<ExaminationFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, RecordsActivity, SoftDeletes;
 
     protected $fillable = [
         'respondent_id',
@@ -38,6 +40,18 @@ class Examination extends Model
         static::saving(function (Examination $examination) {
             $examination->php_category = PhpCategory::fromScore($examination->php_score);
         });
+    }
+
+    /**
+     * Examinations the user may see: those of respondents visible to them.
+     *
+     * @param  Builder<Examination>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if (! $user->isAdmin()) {
+            $query->whereHas('respondent', fn (Builder $respondents) => $respondents->visibleTo($user));
+        }
     }
 
     /** Respondent's age on the examination date; never entered by hand. */

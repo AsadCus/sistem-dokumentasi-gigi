@@ -9,6 +9,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
+import { login } from '@/routes';
+import passwordRoutes from '@/routes/password';
 
 type LoginForm = {
     email: string;
@@ -30,7 +32,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('login'), {
+        post(login.url(), {
             onFinish: () => reset('password'),
         });
     };
@@ -61,7 +63,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         <div className="flex items-center">
                             <Label htmlFor="password">Password</Label>
                             {canResetPassword && (
-                                <TextLink href={route('password.request')} className="ml-auto text-sm" tabIndex={5}>
+                                <TextLink href={passwordRoutes.request.url()} className="ml-auto text-sm" tabIndex={5}>
                                     Lupa password?
                                 </TextLink>
                             )}

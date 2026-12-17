@@ -2,6 +2,7 @@ import Heading from '@/components/heading';
 import { RespondentFormFields, respondentFormDefaults, type RespondentFormData } from '@/components/respondent-form-fields';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem, type Respondent } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
@@ -11,14 +12,14 @@ export default function RespondentEdit({ respondent }: { respondent: Respondent 
     const { data, setData, put, processing, errors } = useForm<RespondentFormData>(respondentFormDefaults(respondent));
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Responden', href: route('respondents.index') },
-        { title: respondent.code, href: route('respondents.show', respondent.id) },
-        { title: 'Ubah', href: route('respondents.edit', respondent.id) },
+        { title: 'Responden', href: respondentRoutes.index.url() },
+        { title: respondent.code, href: respondentRoutes.show.url(respondent.id) },
+        { title: 'Ubah', href: respondentRoutes.edit.url(respondent.id) },
     ];
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        put(route('respondents.update', respondent.id));
+        put(respondentRoutes.update.url(respondent.id));
     };
 
     return (
@@ -37,7 +38,7 @@ export default function RespondentEdit({ respondent }: { respondent: Respondent 
                             Simpan perubahan
                         </Button>
                         <Button type="button" variant="secondary" asChild>
-                            <Link href={route('respondents.show', respondent.id)}>Batal</Link>
+                            <Link href={respondentRoutes.show.url(respondent.id)}>Batal</Link>
                         </Button>
                     </div>
                 </form>

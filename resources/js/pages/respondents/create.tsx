@@ -2,6 +2,7 @@ import Heading from '@/components/heading';
 import { RespondentFormFields, respondentFormDefaults, type RespondentFormData } from '@/components/respondent-form-fields';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
@@ -17,7 +18,7 @@ export default function RespondentCreate() {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('respondents.store'));
+        post(respondentRoutes.store.url());
     };
 
     return (
@@ -36,7 +37,7 @@ export default function RespondentCreate() {
                             Simpan
                         </Button>
                         <Button type="button" variant="secondary" asChild>
-                            <Link href={route('respondents.index')}>Batal</Link>
+                            <Link href={respondentRoutes.index.url()}>Batal</Link>
                         </Button>
                     </div>
                 </form>

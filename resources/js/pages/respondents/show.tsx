@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatScore } from '@/lib/format';
+import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem, type Respondent } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { CalendarDays, Folder, Image, MapPin, Pencil, Trash2 } from 'lucide-react';
@@ -35,12 +36,12 @@ export default function RespondentShow({ respondent, examinations }: Props) {
     const [deleting, setDeleting] = useState(false);
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Responden', href: route('respondents.index') },
-        { title: respondent.code, href: route('respondents.show', respondent.id) },
+        { title: 'Responden', href: respondentRoutes.index.url() },
+        { title: respondent.code, href: respondentRoutes.show.url(respondent.id) },
     ];
 
     const destroy = () =>
-        router.delete(route('respondents.destroy', respondent.id), {
+        router.delete(respondentRoutes.destroy.url(respondent.id), {
             onStart: () => setDeleting(true),
             onFinish: () => setDeleting(false),
         });
@@ -64,11 +65,12 @@ export default function RespondentShow({ respondent, examinations }: Props) {
                                 {respondent.location.name}
                             </span>
                         </p>
+                        {respondent.created_by && <p className="text-muted-foreground text-xs">Dicatat oleh {respondent.created_by.name}</p>}
                         {respondent.notes && <p className="pt-2 text-sm whitespace-pre-line">{respondent.notes}</p>}
                     </div>
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
-                            <Link href={route('respondents.edit', respondent.id)}>
+                            <Link href={respondentRoutes.edit.url(respondent.id)}>
                                 <Pencil className="h-4 w-4" />
                                 Ubah
                             </Link>

@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import profileRoutes from '@/routes/profile';
+import verificationRoutes from '@/routes/verification';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -29,7 +31,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        patch(route('profile.update'));
+        patch(profileRoutes.update.url());
     };
 
     return (
@@ -79,7 +81,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                                 <p className="mt-2 text-sm text-neutral-800">
                                     Your email address is unverified.
                                     <Link
-                                        href={route('verification.send')}
+                                        href={verificationRoutes.send.url()}
                                         method="post"
                                         as="button"
                                         className="rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2 focus:outline-hidden"

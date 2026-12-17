@@ -13,20 +13,27 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed a local development database with one user and sample research data.
+     * Seed a local development database with an admin, a researcher and sample research data.
      * Sample photo rows point at files that do not exist; they are for UI work only.
      */
     public function run(): void
     {
-        $user = User::factory()->create([
-            'name' => 'Test User',
+        $admin = User::factory()->admin()->create([
+            'name' => 'Admin',
             'email' => 'test@example.com',
+        ]);
+        $researcher = User::factory()->create([
+            'name' => 'Peneliti',
+            'email' => 'peneliti@example.com',
         ]);
 
         $locations = Location::factory()->count(3)->create();
 
-        $locations->each(function (Location $location) use ($user) {
-            Respondent::factory()->count(5)->for($location)->create()
+        // The researcher recorded the first two locations, the admin the third.
+        $locations->each(function (Location $location, int $index) use ($admin, $researcher) {
+            $user = $index < 2 ? $researcher : $admin;
+
+            Respondent::factory()->count(5)->for($location)->create(['created_by' => $user->id])
                 ->each(function (Respondent $respondent) use ($user) {
                     // A check-up with pre/post folders, then a control visit without folders.
                     $first = Examination::factory()->withoutScore()->for($respondent)
