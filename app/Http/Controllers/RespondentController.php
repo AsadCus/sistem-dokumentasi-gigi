@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Gender;
+use App\Http\Requests\RespondentRequest;
+use App\Models\Examination;
+use App\Models\ExaminationFolder;
+use App\Models\Location;
+use App\Models\Respondent;
+use App\Support\TableQuery;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class RespondentController extends Controller
+{
+    private const SORTABLE = ['code', 'name', 'birth_date', 'location', 'examinations_count', 'last_examined_at'];
+
+    public function index(Request $request): Response
+    {
+        $table = TableQuery::fromRequest($request, self::SORTABLE, 'code', 'desc');
+        $filters = $request->validate([
+            'location' => ['nullable', 'integer'],
+            'gender' => ['nullable', Rule::enum(Gender::class)],
+        ]);
+
+        $respondents = Respondent::query()
+            ->with('location:id,name')
+            ->withCount('examinations')
+            ->withMax('examinations as last_examined_at', 'examined_at')
+            ->when($table->search, fn ($query, $search) => $query->where(fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('code', 'like', "%{$search}%")))
+            ->when($filters['location'] ?? null, fn ($query, $location) => $query->where('location_id', $location))
+            ->when($filters['gender'] ?? null, fn ($query, $gender) => $query->where('gender', $gender))
+            ->when(
+                $table->sort === 'location',
+                fn ($query) => $query->orderBy(
+                    Location::select('name')->whereColumn('locations.id', 'respondents.location_id'),
+                    $table->direction,
+                ),
+                fn ($query) => $query->orderBy($table->sort === 'code' ? 'id' : $table->sort, $table->direction),
+            )
+            ->orderBy('id', $table->direction)
+            ->paginate($table->perPage)
+            ->withQueryString()
+            ->through(fn (Respondent $respondent) => [
+                ...$this->respondentData($respondent),
+                'examinations_count' => $respondent->examinations_count,
+                'last_examined_at' => $respondent->last_examined_at,
+            ]);
+
+        return Inertia::render('respondents/index', [
+            'respondents' => $respondents,
+            'filters' => [
+                ...$table->toArray(),
+                'location' => isset($filters['location']) ? (int) $filters['location'] : null,
+                'gender' => $filters['gender'] ?? null,
+            ],
+            'locations' => Location::orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('respondents/create');
+    }
+
+    public function store(RespondentRequest $request): RedirectResponse
+    {
+        $respondent = Respondent::create($request->respondentData());
+
+        return to_route('respondents.show', $respondent)
+            ->with('success', "Responden {$respondent->fresh()->code} ditambahkan.");
+    }
+
+    public function show(Respondent $respondent): Response
+    {
+        $respondent->load('location:id,name');
+
+        $examinations = $respondent->examinations()
+            ->withCount(['photos', 'folders'])
+            ->with('topFolders')
+            ->orderByDesc('examined_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Examination $examination) => [
+                'id' => $examination->id,
+                'examined_at' => $examination->examined_at->toDateString(),
+                'age' => $respondent->ageOn($examination->examined_at),
+                'php' => $this->phpDataPoints($examination),
+                'folders_count' => $examination->folders_count,
+                'photos_count' => $examination->photos_count,
+                'notes' => $examination->notes,
+            ]);
+
+        return Inertia::render('respondents/show', [
+            'respondent' => $this->respondentData($respondent),
+            'examinations' => $examinations,
+        ]);
+    }
+
+    public function edit(Respondent $respondent): Response
+    {
+        $respondent->load('location:id,name');
+
+        return Inertia::render('respondents/edit', [
+            'respondent' => $this->respondentData($respondent),
+        ]);
+    }
+
+    public function update(RespondentRequest $request, Respondent $respondent): RedirectResponse
+    {
+        $respondent->update($request->respondentData());
+
+        return to_route('respondents.show', $respondent)->with('success', 'Data responden diperbarui.');
+    }
+
+    public function destroy(Respondent $respondent): RedirectResponse
+    {
+        $respondent->delete();
+
+        return to_route('respondents.index')->with('success', "Responden {$respondent->code} dihapus.");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function respondentData(Respondent $respondent): array
+    {
+        return [
+            'id' => $respondent->id,
+            'code' => $respondent->code,
+            'name' => $respondent->name,
+            'gender' => $respondent->gender->value,
+            'gender_label' => $respondent->gender->label(),
+            'birth_date' => $respondent->birth_date->toDateString(),
+            'age' => $respondent->ageOn(),
+            'location' => ['id' => $respondent->location->id, 'name' => $respondent->location->name],
+            'notes' => $respondent->notes,
+        ];
+    }
+
+    /**
+     * One entry per first-level folder, or the examination's own score when it has no folders.
+     *
+     * @return list<array{label: ?string, score: ?string, category: ?string}>
+     */
+    private function phpDataPoints(Examination $examination): array
+    {
+        if ($examination->topFolders->isNotEmpty()) {
+            return $examination->topFolders->map(fn (ExaminationFolder $folder) => [
+                'label' => $folder->name,
+                'score' => $folder->php_score,
+                'category' => $folder->php_category?->label(),
+            ])->all();
+        }
+
+        return [[
+            'label' => null,
+            'score' => $examination->php_score,
+            'category' => $examination->php_category?->label(),
+        ]];
+    }
+}

@@ -25,7 +25,53 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    flash: { success: string | null; error: string | null };
     [key: string]: unknown;
+}
+
+/** Laravel's length-aware paginator, as serialized to JSON. */
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+}
+
+/** Search, sort and pagination state of a server-side table. */
+export interface TableFilters {
+    search: string | null;
+    sort: string;
+    direction: 'asc' | 'desc';
+    per_page: number;
+    [key: string]: string | number | null;
+}
+
+export interface LocationOption {
+    id: number;
+    name: string;
+}
+
+export interface Location extends LocationOption {
+    address: string | null;
+    respondents_count: number;
+    created_at: string | null;
+}
+
+export type Gender = 'L' | 'P';
+
+export interface Respondent {
+    id: number;
+    code: string;
+    name: string;
+    gender: Gender;
+    gender_label: string;
+    birth_date: string;
+    age: number;
+    location: LocationOption;
+    notes: string | null;
 }
 
 export interface User {

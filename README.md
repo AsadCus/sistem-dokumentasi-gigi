@@ -35,4 +35,11 @@ php artisan test
 
 ## Status
 
-Done: project setup and the data model (migrations, models, factories, tests). Next: authentication changes, master data screens, the examination input form, and photo upload. Progress is tracked in the project's Google Drive tracker.
+Done:
+
+- Project setup and the data model (migrations, models, factories, tests)
+- Authentication without public registration; team members are added under Pengaturan > Anggota tim
+- Master data: Lokasi (datatable, add/edit dialog, in-use locations cannot be deleted) and Responden (datatable with search, filters, sorting and pagination; shared respondent form with a creatable location select; detail page with examination history)
+- Indonesian UI and validation messages
+
+Next: the examination input form and photo upload. Progress is tracked in the project's Google Drive tracker.

@@ -1,0 +1,141 @@
+import { DataTable } from '@/components/data-table';
+import Heading from '@/components/heading';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AppLayout from '@/layouts/app-layout';
+import { formatDate } from '@/lib/format';
+import { type BreadcrumbItem, type LocationOption, type Paginated, type Respondent, type TableFilters } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
+import { type ColumnDef } from '@tanstack/react-table';
+import { Plus } from 'lucide-react';
+import { useMemo } from 'react';
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Responden', href: '/respondents' }];
+
+type RespondentRow = Respondent & { examinations_count: number; last_examined_at: string | null };
+
+interface Props {
+    respondents: Paginated<RespondentRow>;
+    filters: TableFilters & { location: number | null; gender: string | null };
+    locations: LocationOption[];
+}
+
+const ALL = 'all';
+
+export default function RespondentsIndex({ respondents, filters, locations }: Props) {
+    const columns = useMemo<ColumnDef<RespondentRow, unknown>[]>(
+        () => [
+            {
+                id: 'code',
+                header: 'Kode',
+                cell: ({ row }) => <span className="font-mono text-xs">{row.original.code}</span>,
+                meta: { className: 'w-24' },
+            },
+            {
+                id: 'name',
+                header: 'Nama',
+                cell: ({ row }) => (
+                    <div>
+                        <div className="font-medium">{row.original.name}</div>
+                        <div className="text-muted-foreground text-xs md:hidden">{row.original.location.name}</div>
+                    </div>
+                ),
+            },
+            {
+                id: 'gender',
+                header: 'JK',
+                enableSorting: false,
+                cell: ({ row }) => <span title={row.original.gender_label}>{row.original.gender}</span>,
+                meta: { className: 'w-12' },
+            },
+            {
+                id: 'birth_date',
+                header: 'Tanggal lahir',
+                cell: ({ row }) => (
+                    <span>
+                        {formatDate(row.original.birth_date)} <span className="text-muted-foreground">({row.original.age} th)</span>
+                    </span>
+                ),
+                meta: { className: 'hidden sm:table-cell' },
+            },
+            { id: 'location', header: 'Lokasi', cell: ({ row }) => row.original.location.name, meta: { className: 'hidden md:table-cell' } },
+            {
+                id: 'examinations_count',
+                header: 'Pemeriksaan',
+                cell: ({ row }) =>
+                    row.original.examinations_count > 0 ? (
+                        <Badge variant="secondary">{row.original.examinations_count}</Badge>
+                    ) : (
+                        <span className="text-muted-foreground">0</span>
+                    ),
+                meta: { className: 'text-center' },
+            },
+            {
+                id: 'last_examined_at',
+                header: 'Terakhir diperiksa',
+                cell: ({ row }) => formatDate(row.original.last_examined_at),
+                meta: { className: 'hidden lg:table-cell' },
+            },
+        ],
+        [],
+    );
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Responden" />
+
+            <div className="space-y-6 p-4 md:p-6">
+                <Heading title="Responden" description="Data responden penelitian. Klik baris untuk melihat riwayat pemeriksaan." />
+
+                <DataTable
+                    columns={columns}
+                    data={respondents}
+                    filters={filters}
+                    url={route('respondents.index')}
+                    searchPlaceholder="Cari nama atau kode..."
+                    emptyMessage="Belum ada responden."
+                    onRowClick={(row) => router.visit(route('respondents.show', row.id))}
+                    toolbar={(update) => (
+                        <>
+                            <Select
+                                value={filters.location ? String(filters.location) : ALL}
+                                onValueChange={(value) => update({ location: value === ALL ? null : Number(value) })}
+                            >
+                                <SelectTrigger className="w-[200px]">
+                                    <SelectValue placeholder="Semua lokasi" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={ALL}>Semua lokasi</SelectItem>
+                                    {locations.map((location) => (
+                                        <SelectItem key={location.id} value={String(location.id)}>
+                                            {location.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Select value={filters.gender ?? ALL} onValueChange={(value) => update({ gender: value === ALL ? null : value })}>
+                                <SelectTrigger className="w-[150px]">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={ALL}>Semua JK</SelectItem>
+                                    <SelectItem value="L">Laki-laki</SelectItem>
+                                    <SelectItem value="P">Perempuan</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </>
+                    )}
+                    actions={
+                        <Button asChild>
+                            <Link href={route('respondents.create')}>
+                                <Plus className="h-4 w-4" />
+                                Tambah responden
+                            </Link>
+                        </Button>
+                    }
+                />
+            </div>
+        </AppLayout>
+    );
+}
