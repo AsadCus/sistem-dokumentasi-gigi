@@ -56,6 +56,10 @@ interface DataTableProps<T> {
     actions?: ReactNode;
     emptyMessage?: string;
     onRowClick?: (row: T) => void;
+    /** Extra classes per row, e.g. to highlight the selected one. */
+    rowClassName?: (row: T) => string | undefined;
+    /** Renders the rows another way (e.g. a gallery) instead of the table; pagination stays. */
+    renderRows?: (rows: T[]) => ReactNode;
 }
 
 export function DataTable<T>({
@@ -68,6 +72,8 @@ export function DataTable<T>({
     actions,
     emptyMessage = 'Belum ada data.',
     onRowClick,
+    rowClassName,
+    renderRows,
 }: DataTableProps<T>) {
     const { update, loading } = useTableQuery(url, filters);
     const [search, setSearch] = useState(filters.search ?? '');
@@ -105,78 +111,90 @@ export function DataTable<T>({
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <div className="relative w-full md:max-w-xs">
-                    <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                    <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={searchPlaceholder} className="pl-9" />
+            <div className="space-y-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="relative w-full sm:max-w-xs">
+                        <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={searchPlaceholder} className="pl-9" />
+                    </div>
+                    <div className="flex items-center gap-2 sm:ml-auto">
+                        {loading && <LoaderCircle className="text-muted-foreground h-4 w-4 animate-spin" />}
+                        {actions}
+                    </div>
                 </div>
                 {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar(update)}</div>}
-                <div className="flex items-center gap-2 md:ml-auto">
-                    {loading && <LoaderCircle className="text-muted-foreground h-4 w-4 animate-spin" />}
-                    {actions}
-                </div>
             </div>
 
-            <div className="rounded-xl border">
-                <Table>
-                    <TableHeader>
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                                {headerGroup.headers.map((header) => {
-                                    const key = header.column.id;
-                                    // Sorting happens on the server, so any column not marked enableSorting: false is sortable.
-                                    const sortable = header.column.columnDef.enableSorting !== false;
-                                    const active = filters.sort === key;
-                                    const SortIcon = !active ? ArrowUpDown : filters.direction === 'asc' ? ArrowUp : ArrowDown;
+            {renderRows ? (
+                data.data.length > 0 ? (
+                    renderRows(data.data)
+                ) : (
+                    <div className="text-muted-foreground rounded-xl border py-16 text-center text-sm">
+                        {filters.search ? `Tidak ada hasil untuk "${filters.search}".` : emptyMessage}
+                    </div>
+                )
+            ) : (
+                <div className="rounded-xl border">
+                    <Table>
+                        <TableHeader>
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                                    {headerGroup.headers.map((header) => {
+                                        const key = header.column.id;
+                                        // Sorting happens on the server, so any column not marked enableSorting: false is sortable.
+                                        const sortable = header.column.columnDef.enableSorting !== false;
+                                        const active = filters.sort === key;
+                                        const SortIcon = !active ? ArrowUpDown : filters.direction === 'asc' ? ArrowUp : ArrowDown;
 
-                                    return (
-                                        <TableHead key={header.id} className={cn(header.column.columnDef.meta?.className)}>
-                                            {header.isPlaceholder ? null : sortable ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => sortBy(key)}
-                                                    className={cn(
-                                                        'hover:text-foreground -ml-1 inline-flex items-center gap-1 rounded px-1',
-                                                        active && 'text-foreground',
-                                                    )}
-                                                >
-                                                    {flexRender(header.column.columnDef.header, header.getContext())}
-                                                    <SortIcon className={cn('h-3.5 w-3.5', !active && 'opacity-40')} />
-                                                </button>
-                                            ) : (
-                                                flexRender(header.column.columnDef.header, header.getContext())
-                                            )}
-                                        </TableHead>
-                                    );
-                                })}
-                            </TableRow>
-                        ))}
-                    </TableHeader>
-                    <TableBody>
-                        {table.getRowModel().rows.length ? (
-                            table.getRowModel().rows.map((row) => (
-                                <TableRow
-                                    key={row.id}
-                                    onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                                    className={cn(onRowClick && 'cursor-pointer')}
-                                >
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id} className={cn(cell.column.columnDef.meta?.className)}>
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </TableCell>
-                                    ))}
+                                        return (
+                                            <TableHead key={header.id} className={cn(header.column.columnDef.meta?.className)}>
+                                                {header.isPlaceholder ? null : sortable ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => sortBy(key)}
+                                                        className={cn(
+                                                            'hover:text-foreground -ml-1 inline-flex items-center gap-1 rounded px-1',
+                                                            active && 'text-foreground',
+                                                        )}
+                                                    >
+                                                        {flexRender(header.column.columnDef.header, header.getContext())}
+                                                        <SortIcon className={cn('h-3.5 w-3.5', !active && 'opacity-40')} />
+                                                    </button>
+                                                ) : (
+                                                    flexRender(header.column.columnDef.header, header.getContext())
+                                                )}
+                                            </TableHead>
+                                        );
+                                    })}
                                 </TableRow>
-                            ))
-                        ) : (
-                            <TableRow className="hover:bg-transparent">
-                                <TableCell colSpan={columns.length} className="text-muted-foreground h-24 text-center">
-                                    {filters.search ? `Tidak ada hasil untuk "${filters.search}".` : emptyMessage}
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
+                            ))}
+                        </TableHeader>
+                        <TableBody>
+                            {table.getRowModel().rows.length ? (
+                                table.getRowModel().rows.map((row) => (
+                                    <TableRow
+                                        key={row.id}
+                                        onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                                        className={cn(onRowClick && 'cursor-pointer', rowClassName?.(row.original))}
+                                    >
+                                        {row.getVisibleCells().map((cell) => (
+                                            <TableCell key={cell.id} className={cn(cell.column.columnDef.meta?.className)}>
+                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            </TableCell>
+                                        ))}
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow className="hover:bg-transparent">
+                                    <TableCell colSpan={columns.length} className="text-muted-foreground h-24 text-center">
+                                        {filters.search ? `Tidak ada hasil untuk "${filters.search}".` : emptyMessage}
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
+            )}
 
             <div className="text-muted-foreground flex flex-col gap-3 text-sm md:flex-row md:items-center md:justify-between">
                 <p>{data.total > 0 ? `Menampilkan ${data.from}–${data.to} dari ${data.total} data` : 'Tidak ada data'}</p>

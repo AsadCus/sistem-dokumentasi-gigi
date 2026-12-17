@@ -3,7 +3,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ClipboardPlus, LayoutGrid, MapPin, Users } from 'lucide-react';
+import { ClipboardPlus, FolderOpen, LayoutGrid, MapPin, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -16,6 +16,11 @@ const mainNavItems: NavItem[] = [
         title: 'Input pemeriksaan',
         url: '/examinations/create',
         icon: ClipboardPlus,
+    },
+    {
+        title: 'Storage Data',
+        url: '/examinations',
+        icon: FolderOpen,
     },
     {
         title: 'Responden',

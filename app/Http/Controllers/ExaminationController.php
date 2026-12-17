@@ -3,21 +3,68 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateExamination;
+use App\Enums\PhpCategory;
 use App\Http\Requests\StoreExaminationRequest;
+use App\Http\Resources\ExaminationDetailResource;
 use App\Http\Resources\RespondentResource;
 use App\Models\Examination;
 use App\Models\ExaminationFolder;
 use App\Models\ExaminationPhoto;
+use App\Models\Location;
 use App\Models\Respondent;
+use App\Models\User;
+use App\Support\TableQuery;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ExaminationController extends Controller
 {
+    private const SORTABLE = ['examined_at', 'respondent', 'location', 'photos_count'];
+
+    /**
+     * Storage Data: every examination the user may see, as a table or a gallery,
+     * with an optional selected examination shown in a side panel.
+     */
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+        $table = TableQuery::fromRequest($request, self::SORTABLE, 'examined_at', 'desc');
+        $filters = $request->validate([
+            'location' => ['nullable', 'integer'],
+            'category' => ['nullable', Rule::enum(PhpCategory::class)],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'researcher' => ['nullable', 'integer'],
+            'view' => ['nullable', Rule::in(['table', 'gallery'])],
+            'selected' => ['nullable', 'integer'],
+        ]);
+
+        return Inertia::render('examinations/index', [
+            'examinations' => fn () => $this->paginate($user, $table, $filters),
+            'filters' => [
+                ...$table->toArray(),
+                'location' => isset($filters['location']) ? (int) $filters['location'] : null,
+                'category' => $filters['category'] ?? null,
+                'from' => $filters['from'] ?? null,
+                'to' => $filters['to'] ?? null,
+                'researcher' => $user->isAdmin() && isset($filters['researcher']) ? (int) $filters['researcher'] : null,
+                'view' => $filters['view'] ?? 'table',
+                'selected' => isset($filters['selected']) ? (int) $filters['selected'] : null,
+            ],
+            'locations' => fn () => Location::orderBy('name')->get(['id', 'name']),
+            'researchers' => fn () => $user->isAdmin() ? User::orderBy('name')->get(['id', 'name']) : [],
+            'categories' => fn () => collect(PhpCategory::cases())->map(fn (PhpCategory $category) => ['value' => $category->value, 'label' => $category->label()]),
+            'selected' => fn () => $this->selected($user, $filters['selected'] ?? null),
+        ]);
+    }
+
     public function create(Request $request): Response
     {
         $respondent = null;
@@ -50,66 +97,103 @@ class ExaminationController extends Controller
     {
         Gate::authorize('view', $examination);
 
-        $examination->load([
-            'respondent.location:id,name',
-            'creator:id,name',
-            'folders' => fn ($folders) => $folders->orderBy('sort_order'),
-            'photos' => fn ($photos) => $photos->orderBy('sort_order'),
+        return Inertia::render('examinations/show', ExaminationDetailResource::make(ExaminationDetailResource::loadRelations($examination))->resolve());
+    }
+
+    /**
+     * Soft-deletes the examination; its folders and photos stay so it can be restored.
+     */
+    public function destroy(Examination $examination): RedirectResponse
+    {
+        Gate::authorize('delete', $examination);
+
+        $examination->delete();
+
+        return to_route('examinations.index')->with('success', 'Pemeriksaan dihapus.');
+    }
+
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'max:100'],
+            'ids.*' => ['integer', 'distinct'],
         ]);
 
-        $photosByFolder = $examination->photos->groupBy(fn (ExaminationPhoto $photo) => $photo->folder_id ?? 'root');
-        $foldersByParent = $examination->folders->groupBy(fn (ExaminationFolder $folder) => $folder->parent_id ?? 'root');
+        $examinations = Examination::query()->visibleTo($request->user())->whereKey($validated['ids'])->get();
+        abort_if($examinations->count() !== count($validated['ids']), 403);
+        $examinations->each(fn (Examination $examination) => Gate::authorize('delete', $examination));
 
-        return Inertia::render('examinations/show', [
-            'examination' => [
+        DB::transaction(fn () => $examinations->each->delete());
+
+        return back()->with('success', "{$examinations->count()} pemeriksaan dihapus.");
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function paginate(User $user, TableQuery $table, array $filters): LengthAwarePaginator
+    {
+        return Examination::query()
+            ->visibleTo($user)
+            ->select('examinations.*')
+            ->with(['respondent:id,code,name,birth_date,location_id', 'respondent.location:id,name', 'topFolders', 'creator:id,name'])
+            ->withCount(['photos', 'folders'])
+            ->addSelect(['cover_photo_id' => ExaminationPhoto::select('id')
+                ->whereColumn('examination_photos.examination_id', 'examinations.id')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->limit(1)])
+            ->when($table->search, fn (Builder $query, string $search) => $query->whereHas('respondent', fn (Builder $respondents) => $respondents
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('code', 'like', "%{$search}%")))
+            ->when($filters['location'] ?? null, fn (Builder $query, $location) => $query
+                ->whereHas('respondent', fn (Builder $respondents) => $respondents->where('location_id', $location)))
+            ->when($user->isAdmin() ? ($filters['researcher'] ?? null) : null, fn (Builder $query, $researcher) => $query
+                ->whereHas('respondent', fn (Builder $respondents) => $respondents->where('created_by', $researcher)))
+            ->when($filters['from'] ?? null, fn (Builder $query, $from) => $query->whereDate('examined_at', '>=', $from))
+            ->when($filters['to'] ?? null, fn (Builder $query, $to) => $query->whereDate('examined_at', '<=', $to))
+            ->when($filters['category'] ?? null, fn (Builder $query, $category) => $query->where(fn (Builder $query) => $query
+                ->where('php_category', $category)
+                ->orWhereHas('topFolders', fn (Builder $folders) => $folders->where('php_category', $category))))
+            ->tap(fn (Builder $query) => match ($table->sort) {
+                'respondent' => $query->orderBy(Respondent::select('name')->whereColumn('respondents.id', 'examinations.respondent_id'), $table->direction),
+                'location' => $query->orderBy(Location::select('locations.name')
+                    ->join('respondents', 'respondents.location_id', '=', 'locations.id')
+                    ->whereColumn('respondents.id', 'examinations.respondent_id'), $table->direction),
+                default => $query->orderBy($table->sort, $table->direction),
+            })
+            ->orderBy('examinations.id', $table->direction)
+            ->paginate($table->perPage)
+            ->withQueryString()
+            ->through(fn (Examination $examination) => [
                 'id' => $examination->id,
                 'examined_at' => $examination->examined_at->toDateString(),
-                'age' => $examination->respondentAge(),
-                'php_score' => $examination->php_score,
-                'php_category' => $examination->php_category?->label(),
-                'notes' => $examination->notes,
+                'age' => $examination->respondent->ageOn($examination->examined_at),
+                'respondent' => [
+                    'id' => $examination->respondent->id,
+                    'code' => $examination->respondent->code,
+                    'name' => $examination->respondent->name,
+                ],
+                'location' => $examination->respondent->location->name,
+                'php' => $examination->phpDataPoints(),
+                'folders_count' => $examination->folders_count,
+                'photos_count' => $examination->photos_count,
+                'cover_url' => $examination->cover_photo_id ? route('photos.show', [$examination->cover_photo_id, 'thumb']) : null,
                 'created_by' => $examination->creator?->name,
-                'photos_count' => $examination->photos->count(),
-                'folders_count' => $examination->folders->count(),
-            ],
-            'respondent' => RespondentResource::make($examination->respondent)->resolve(),
-            'folders' => $this->folderTree($foldersByParent, $photosByFolder, 'root'),
-            'photos' => $this->photoData($photosByFolder->get('root', collect())),
-        ]);
+            ]);
     }
 
     /**
-     * @param  Collection<int|string, Collection<int, ExaminationFolder>>  $foldersByParent
-     * @param  Collection<int|string, Collection<int, ExaminationPhoto>>  $photosByFolder
-     * @return list<array<string, mixed>>
+     * @return array<string, mixed>|null
      */
-    private function folderTree(Collection $foldersByParent, Collection $photosByFolder, int|string $parent): array
+    private function selected(User $user, ?int $id): ?array
     {
-        return $foldersByParent->get($parent, collect())->map(fn (ExaminationFolder $folder) => [
-            'id' => $folder->id,
-            'name' => $folder->name,
-            'depth' => $folder->depth,
-            'php_score' => $folder->php_score,
-            'php_category' => $folder->php_category?->label(),
-            'photos' => $this->photoData($photosByFolder->get($folder->id, collect())),
-            'children' => $this->folderTree($foldersByParent, $photosByFolder, $folder->id),
-        ])->values()->all();
-    }
+        if ($id === null) {
+            return null;
+        }
 
-    /**
-     * @param  Collection<int, ExaminationPhoto>  $photos
-     * @return list<array<string, mixed>>
-     */
-    private function photoData(Collection $photos): array
-    {
-        return $photos->map(fn (ExaminationPhoto $photo) => [
-            'id' => $photo->id,
-            'notes' => $photo->notes,
-            'original_name' => $photo->original_name,
-            'width' => $photo->width,
-            'height' => $photo->height,
-            'url' => route('photos.show', $photo),
-            'thumb_url' => route('photos.show', [$photo, 'thumb']),
-        ])->values()->all();
+        $examination = Examination::query()->visibleTo($user)->find($id);
+
+        return $examination ? ExaminationDetailResource::make(ExaminationDetailResource::loadRelations($examination))->resolve() : null;
     }
 }

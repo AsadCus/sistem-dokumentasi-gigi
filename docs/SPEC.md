@@ -59,7 +59,7 @@ Location (master)
    - Date, PHP Index (optional), notes. Warns when the respondent already has an examination on that date.
    - Folders (up to 3 levels), photos from **Kamera** or **Galeri**, notes per photo, preview, reorder, remove, upload progress.
    - Success screen.
-4. **Storage Data:** examinations datatable with table and gallery views, detail panel, filters (name/code, date range, location, PHP category), bulk export and delete, photo lightbox.
+4. **Storage Data:** examinations datatable with table and gallery views (the choice is kept in the URL), a detail panel with the photos on wide screens (phones open the detail page), filters (name/code, date range, location, PHP category matching the examination or any first-level folder, and researcher for admins), sorting, bulk delete, photo lightbox. Deleting an examination is a soft delete: it disappears from the app, including its photos, but stays in the database. Excel export comes with T-15.
 5. **Examination detail/edit:** add photos, rename folders, move photos with a "Pindah ke folder" menu.
 6. **Responden:** datatable, shared form, detail page with examination history.
 7. **Analisis:** average PHP per location, category distribution per location, PHP trend over examinations, examinations per period; filters for location and date range.

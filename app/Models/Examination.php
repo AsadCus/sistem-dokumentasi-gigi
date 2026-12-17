@@ -79,6 +79,29 @@ class Examination extends Model
             ->values();
     }
 
+    /**
+     * PHP Index entries for display: one per first-level folder (labelled with the folder
+     * name), or the examination's own score when it has no folders.
+     *
+     * @return list<array{label: ?string, score: ?string, category: ?string}>
+     */
+    public function phpDataPoints(): array
+    {
+        if ($this->topFolders->isNotEmpty()) {
+            return $this->topFolders->map(fn (ExaminationFolder $folder) => [
+                'label' => $folder->name,
+                'score' => $folder->php_score,
+                'category' => $folder->php_category?->label(),
+            ])->values()->all();
+        }
+
+        return [[
+            'label' => null,
+            'score' => $this->php_score,
+            'category' => $this->php_category?->label(),
+        ]];
+    }
+
     /** @return BelongsTo<Respondent, $this> */
     public function respondent(): BelongsTo
     {

@@ -24,7 +24,7 @@ php artisan migrate --seed
 composer run dev
 ```
 
-The seeder creates an admin `test@example.com` and a researcher `peneliti@example.com` (password `password` for both), plus sample locations, respondents, examinations, folders and photo rows. The sample photo rows point at files that do not exist yet.
+The seeder creates an admin `test@example.com` and a researcher `peneliti@example.com` (password `password` for both), plus sample locations, respondents, examinations, folders and generated placeholder photos.
 
 ## Checks
 
@@ -58,8 +58,9 @@ Done:
 - Examination input form (mobile-first): pick or create the respondent, folders up to 3 levels with a PHP Index per first-level folder, photos from camera or gallery with notes, background upload with progress, duplicate-date warning, one-transaction save
 - Private photo storage: browser compression, server re-encoding without metadata, thumbnails, authorized photo URLs, daily cleanup of unsaved uploads
 - Examination detail page with the folder tree and a photo viewer
+- Storage Data: all examinations as a table or gallery, filters (search, location, PHP category, date range, researcher for admins), side panel with photos, single and bulk delete
 
-Next: Storage Data (examinations datatable and gallery), editing an examination, analysis and export. Progress is tracked in the project's Google Drive tracker.
+Next: editing an examination, analysis, dashboard and Excel export. Progress is tracked in the project's Google Drive tracker.
 
 ## Deployment notes
 

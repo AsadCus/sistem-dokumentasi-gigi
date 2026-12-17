@@ -1,4 +1,6 @@
-import { type ViewablePhoto, PhotoLightbox } from '@/components/examination/photo-lightbox';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { type ExaminationDetail, flattenPhotos, FolderSection, PhotoThumbnails } from '@/components/examination/examination-detail';
+import { PhotoLightbox } from '@/components/examination/photo-lightbox';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,62 +8,21 @@ import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatScore } from '@/lib/format';
 import examinationRoutes from '@/routes/examinations';
 import respondentRoutes from '@/routes/respondents';
-import { type BreadcrumbItem, type Respondent, type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { CalendarDays, CheckCircle2, Folder, ImageOff, MapPin, Plus } from 'lucide-react';
+import { type BreadcrumbItem, type SharedData } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { CalendarDays, CheckCircle2, ImageOff, MapPin, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-type PhotoData = ViewablePhoto;
-
-interface FolderData {
-    id: number;
-    name: string;
-    depth: number;
-    php_score: string | null;
-    php_category: string | null;
-    photos: PhotoData[];
-    children: FolderData[];
-}
-
-interface Props {
-    examination: {
-        id: number;
-        examined_at: string;
-        age: number;
-        php_score: string | null;
-        php_category: string | null;
-        notes: string | null;
-        created_by: string | null;
-        photos_count: number;
-        folders_count: number;
-    };
-    respondent: Respondent;
-    folders: FolderData[];
-    photos: PhotoData[];
-}
-
-/** Every photo in display order, with where it sits, for the lightbox. */
-function flattenPhotos(rootPhotos: PhotoData[], folders: FolderData[]): ViewablePhoto[] {
-    const result: ViewablePhoto[] = rootPhotos.map((photo) => ({ ...photo, location: undefined }));
-    const walk = (items: FolderData[], path: string[]) =>
-        items.forEach((folder) => {
-            const folderPath = [...path, folder.name];
-            folder.photos.forEach((photo) => result.push({ ...photo, location: folderPath.join(' / ') }));
-            walk(folder.children, folderPath);
-        });
-    walk(folders, []);
-
-    return result;
-}
-
-export default function ExaminationShow({ examination, respondent, folders, photos }: Props) {
+export default function ExaminationShow({ examination, respondent, folders, photos }: ExaminationDetail) {
     const { flash } = usePage<SharedData>().props;
     const allPhotos = useMemo(() => flattenPhotos(photos, folders), [photos, folders]);
     const [viewing, setViewing] = useState<number | null>(null);
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     const open = (id: number) => setViewing(allPhotos.findIndex((photo) => photo.id === id));
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Responden', href: respondentRoutes.index.url() },
+        { title: 'Storage Data', href: examinationRoutes.index.url() },
         { title: respondent.code, href: respondentRoutes.show.url(respondent.id) },
         { title: formatDate(examination.examined_at), href: examinationRoutes.show.url(examination.id) },
     ];
@@ -89,24 +50,30 @@ export default function ExaminationShow({ examination, respondent, folders, phot
                     </div>
                 )}
 
-                <div className="space-y-1">
-                    <Link href={respondentRoutes.show.url(respondent.id)} className="text-muted-foreground font-mono text-sm hover:underline">
-                        {respondent.code}
-                    </Link>
-                    <h1 className="text-2xl font-semibold tracking-tight">{respondent.name}</h1>
-                    <p className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                        <span className="inline-flex items-center gap-1">
-                            <CalendarDays className="h-3.5 w-3.5" />
-                            {formatDate(examination.examined_at)}
-                        </span>
-                        <span>Umur {examination.age} tahun</span>
-                        <span className="inline-flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5" />
-                            {respondent.location.name}
-                        </span>
-                        {examination.created_by && <span>Dicatat oleh {examination.created_by}</span>}
-                    </p>
-                    {examination.notes && <p className="pt-2 text-sm whitespace-pre-line">{examination.notes}</p>}
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1">
+                        <Link href={respondentRoutes.show.url(respondent.id)} className="text-muted-foreground font-mono text-sm hover:underline">
+                            {respondent.code}
+                        </Link>
+                        <h1 className="text-2xl font-semibold tracking-tight">{respondent.name}</h1>
+                        <p className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                            <span className="inline-flex items-center gap-1">
+                                <CalendarDays className="h-3.5 w-3.5" />
+                                {formatDate(examination.examined_at)}
+                            </span>
+                            <span>Umur {examination.age} tahun</span>
+                            <span className="inline-flex items-center gap-1">
+                                <MapPin className="h-3.5 w-3.5" />
+                                {respondent.location.name}
+                            </span>
+                            {examination.created_by && <span>Dicatat oleh {examination.created_by}</span>}
+                        </p>
+                        {examination.notes && <p className="pt-2 text-sm whitespace-pre-line">{examination.notes}</p>}
+                    </div>
+                    <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setConfirmingDelete(true)}>
+                        <Trash2 className="h-4 w-4" />
+                        Hapus
+                    </Button>
                 </div>
 
                 {folders.length === 0 && (
@@ -147,80 +114,20 @@ export default function ExaminationShow({ examination, respondent, folders, phot
             </div>
 
             <PhotoLightbox photos={allPhotos} index={viewing} onIndexChange={setViewing} />
+
+            <ConfirmDialog
+                open={confirmingDelete}
+                onOpenChange={setConfirmingDelete}
+                title="Hapus pemeriksaan?"
+                description="Pemeriksaan ini beserta foto-fotonya disembunyikan dari aplikasi. Datanya tidak dihapus permanen dari database."
+                processing={deleting}
+                onConfirm={() =>
+                    router.delete(examinationRoutes.destroy.url(examination.id), {
+                        onStart: () => setDeleting(true),
+                        onFinish: () => setDeleting(false),
+                    })
+                }
+            />
         </AppLayout>
-    );
-}
-
-function FolderSection({ folder, onOpen }: { folder: FolderData; onOpen: (id: number) => void }) {
-    const body = (
-        <div className="space-y-4">
-            <PhotoThumbnails photos={folder.photos} onOpen={onOpen} />
-            {folder.children.length > 0 && (
-                <div className="space-y-4 border-l-2 pl-4">
-                    {folder.children.map((child) => (
-                        <FolderSection key={child.id} folder={child} onOpen={onOpen} />
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-
-    const title = (
-        <span className="inline-flex flex-wrap items-center gap-2">
-            <Folder className="text-muted-foreground h-4 w-4" />
-            {folder.name}
-            {folder.depth === 1 && (
-                <span className="text-muted-foreground text-sm font-normal">
-                    PHP Index {formatScore(folder.php_score)}
-                    {folder.php_category && (
-                        <Badge variant="secondary" className="ml-2 font-normal">
-                            {folder.php_category}
-                        </Badge>
-                    )}
-                </span>
-            )}
-        </span>
-    );
-
-    if (folder.depth > 1) {
-        return (
-            <div className="space-y-3">
-                <p className="font-medium">{title}</p>
-                {body}
-            </div>
-        );
-    }
-
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="text-base">{title}</CardTitle>
-            </CardHeader>
-            <CardContent>{body}</CardContent>
-        </Card>
-    );
-}
-
-function PhotoThumbnails({ photos, onOpen }: { photos: PhotoData[]; onOpen: (id: number) => void }) {
-    if (photos.length === 0) {
-        return <p className="text-muted-foreground text-sm">Tidak ada foto langsung di folder ini.</p>;
-    }
-
-    return (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {photos.map((photo) => (
-                <button key={photo.id} type="button" onClick={() => onOpen(photo.id)} className="group text-left">
-                    <div className="bg-muted aspect-[4/3] overflow-hidden rounded-lg border">
-                        <img
-                            src={photo.thumb_url}
-                            alt={photo.notes ?? 'Foto pemeriksaan'}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition group-hover:scale-105"
-                        />
-                    </div>
-                    {photo.notes && <p className="mt-1 line-clamp-2 text-xs">{photo.notes}</p>}
-                </button>
-            ))}
-        </div>
     );
 }

@@ -6,7 +6,6 @@ use App\Enums\Gender;
 use App\Http\Requests\RespondentRequest;
 use App\Http\Resources\RespondentResource;
 use App\Models\Examination;
-use App\Models\ExaminationFolder;
 use App\Models\Location;
 use App\Models\Respondent;
 use App\Support\TableQuery;
@@ -125,7 +124,7 @@ class RespondentController extends Controller
                 'id' => $examination->id,
                 'examined_at' => $examination->examined_at->toDateString(),
                 'age' => $respondent->ageOn($examination->examined_at),
-                'php' => $this->phpDataPoints($examination),
+                'php' => $examination->phpDataPoints(),
                 'folders_count' => $examination->folders_count,
                 'photos_count' => $examination->photos_count,
                 'notes' => $examination->notes,
@@ -172,27 +171,5 @@ class RespondentController extends Controller
     private function respondentData(Respondent $respondent): array
     {
         return RespondentResource::make($respondent)->resolve();
-    }
-
-    /**
-     * One entry per first-level folder, or the examination's own score when it has no folders.
-     *
-     * @return list<array{label: ?string, score: ?string, category: ?string}>
-     */
-    private function phpDataPoints(Examination $examination): array
-    {
-        if ($examination->topFolders->isNotEmpty()) {
-            return $examination->topFolders->map(fn (ExaminationFolder $folder) => [
-                'label' => $folder->name,
-                'score' => $folder->php_score,
-                'category' => $folder->php_category?->label(),
-            ])->all();
-        }
-
-        return [[
-            'label' => null,
-            'score' => $examination->php_score,
-            'category' => $examination->php_category?->label(),
-        ]];
     }
 }
