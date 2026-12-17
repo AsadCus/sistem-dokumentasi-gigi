@@ -392,7 +392,7 @@ export default function ExaminationCreate({ respondent: preselected, folderNameS
                     </CardContent>
                 </Card>
 
-                <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky bottom-0 z-20 -mx-4 border-t backdrop-blur md:-mx-6">
+                <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t backdrop-blur md:bottom-0 md:-mx-6">
                     <div className="flex items-center gap-3 px-4 py-3 md:px-6">
                         <p className="text-muted-foreground min-w-0 flex-1 truncate text-sm">
                             {blockedReason ??

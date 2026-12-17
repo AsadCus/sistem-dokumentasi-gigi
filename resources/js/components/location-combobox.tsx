@@ -72,7 +72,7 @@ export function LocationCombobox({ id, value, onChange, invalid }: LocationCombo
                     aria-invalid={invalid}
                     className={cn('w-full justify-between font-normal', !value && 'text-muted-foreground', invalid && 'border-destructive')}
                 >
-                    <span className="truncate">
+                    <span className="min-w-0 truncate">
                         {value ? value.name : 'Pilih atau ketik lokasi'}
                         {value && value.id === null && <span className="text-muted-foreground ml-2 text-xs">(baru)</span>}
                     </span>

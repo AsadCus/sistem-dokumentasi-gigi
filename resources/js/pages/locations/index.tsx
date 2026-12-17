@@ -100,10 +100,21 @@ export default function LocationsIndex({ locations, filters }: Props) {
                     url={locationRoutes.index.url()}
                     searchPlaceholder="Cari nama atau alamat..."
                     emptyMessage="Belum ada lokasi."
+                    mobileCard={(location) => (
+                        <div className="flex items-center gap-3">
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate font-medium">{location.name}</p>
+                                <p className="text-muted-foreground truncate text-xs">
+                                    {location.respondents_count} responden{location.address ? ` · ${location.address}` : ''}
+                                </p>
+                            </div>
+                            <LocationActions location={location} onEdit={() => setEditing(location)} onDelete={() => setDeleting(location)} />
+                        </div>
+                    )}
                     actions={
-                        <Button onClick={() => setEditing('new')}>
+                        <Button onClick={() => setEditing('new')} size="icon" className="sm:w-auto sm:px-4" aria-label="Tambah lokasi">
                             <Plus className="h-4 w-4" />
-                            Tambah lokasi
+                            <span className="hidden sm:inline">Tambah lokasi</span>
                         </Button>
                     }
                 />

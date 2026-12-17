@@ -110,6 +110,24 @@ export default function RespondentsIndex({ respondents, filters, locations }: Pr
                     searchPlaceholder="Cari nama atau kode..."
                     emptyMessage="Belum ada responden."
                     onRowClick={(row) => router.visit(respondentRoutes.show.url(row.id))}
+                    activeFilterCount={[filters.location, filters.gender].filter(Boolean).length}
+                    mobileCard={(row) => (
+                        <div className="flex items-center gap-3">
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate font-medium">{row.name}</p>
+                                <p className="text-muted-foreground truncate text-xs">
+                                    {row.code} · {row.gender} · {row.age} th · {row.location.name}
+                                </p>
+                                {isAdmin && row.created_by && (
+                                    <p className="text-muted-foreground truncate text-xs">Dicatat oleh {row.created_by.name}</p>
+                                )}
+                            </div>
+                            <div className="text-right text-xs">
+                                <Badge variant="secondary">{row.examinations_count} pemeriksaan</Badge>
+                                {row.last_examined_at && <p className="text-muted-foreground mt-1">{formatDate(row.last_examined_at)}</p>}
+                            </div>
+                        </div>
+                    )}
                     toolbar={(update) => (
                         <>
                             <Select
@@ -141,10 +159,10 @@ export default function RespondentsIndex({ respondents, filters, locations }: Pr
                         </>
                     )}
                     actions={
-                        <Button asChild>
-                            <Link href={respondentRoutes.create.url()}>
+                        <Button asChild size="icon" className="sm:w-auto sm:px-4">
+                            <Link href={respondentRoutes.create.url()} aria-label="Tambah responden">
                                 <Plus className="h-4 w-4" />
-                                Tambah responden
+                                <span className="hidden sm:inline">Tambah responden</span>
                             </Link>
                         </Button>
                     }

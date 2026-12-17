@@ -180,7 +180,7 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
             <div className="space-y-6 p-4 md:p-6">
                 <Heading title="Storage Data" description="Semua dokumentasi pemeriksaan. Klik baris untuk melihat foto dan detailnya." />
 
-                <div className={cn('grid gap-6', selected && 'xl:grid-cols-[minmax(0,1fr)_380px]')}>
+                <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-6', selected && 'xl:grid-cols-[minmax(0,1fr)_380px]')}>
                     <DataTable
                         columns={columns}
                         data={examinations}
@@ -190,6 +190,31 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
                         emptyMessage="Belum ada pemeriksaan."
                         onRowClick={open}
                         rowClassName={(row) => (row.id === filters.selected ? 'bg-muted' : undefined)}
+                        activeFilterCount={[filters.location, filters.category, filters.researcher, filters.from, filters.to].filter(Boolean).length}
+                        mobileCard={(row) => (
+                            <div className="flex gap-3">
+                                <Cover url={row.cover_url} className="h-20 w-20 shrink-0 rounded-lg" />
+                                <div className="min-w-0 flex-1 space-y-1">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <p className="truncate font-medium">{row.respondent.name}</p>
+                                            <p className="text-muted-foreground truncate text-xs">
+                                                {formatDate(row.examined_at)} · {row.respondent.code} · {row.location}
+                                            </p>
+                                        </div>
+                                        <div onClick={(e) => e.stopPropagation()} className="-m-1 p-1">
+                                            <Checkbox
+                                                checked={checked.includes(row.id)}
+                                                onCheckedChange={(value) => toggle(row.id, value === true)}
+                                                aria-label={`Pilih pemeriksaan ${row.respondent.name}`}
+                                            />
+                                        </div>
+                                    </div>
+                                    <PhpPoints points={row.php} />
+                                    <Counts row={row} />
+                                </div>
+                            </div>
+                        )}
                         renderRows={
                             filters.view === 'gallery'
                                 ? (rows) => <Gallery rows={rows} checked={checked} onToggle={toggle} onOpen={open} selectedId={filters.selected} />
@@ -301,7 +326,7 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
                                                 replace: true,
                                             })
                                         }
-                                        className="rounded-md border"
+                                        className="hidden rounded-md border md:flex"
                                     >
                                         <ToggleGroupItem value="table" aria-label="Tampilan tabel">
                                             <Rows3 className="h-4 w-4" />
@@ -310,7 +335,7 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
                                             <LayoutGrid className="h-4 w-4" />
                                         </ToggleGroupItem>
                                     </ToggleGroup>
-                                    <Button asChild>
+                                    <Button asChild className="hidden md:inline-flex">
                                         <Link href={examinationRoutes.create.url()}>
                                             <Plus className="h-4 w-4" />
                                             <span className="sr-only sm:not-sr-only">Input pemeriksaan</span>

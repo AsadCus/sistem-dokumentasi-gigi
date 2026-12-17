@@ -13,6 +13,7 @@ The client-facing version of this spec (Bahasa Indonesia) lives in the project's
 - **Hosting:** Hostinger Premium (shared hosting, not a VPS). Deployment is planned after development.
 - **Locale:** UI in Bahasa Indonesia, dates as dd/mm/yyyy, timezone Asia/Makassar (WITA).
 - **Design:** the client mockups are rough references only; the final UI/UX is designed separately.
+- **Phones first:** the system is used mostly on phones, at any time. Every page is designed for phones first: bottom navigation (Beranda, Storage, Input, Responden, Lainnya), card lists with a Filter sheet instead of tables, and installable to the home screen (web app manifest). There is deliberately no offline mode, so patient photos are never cached on the device.
 
 ## Data model
 

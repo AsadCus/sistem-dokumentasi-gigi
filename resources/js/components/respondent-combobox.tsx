@@ -69,7 +69,7 @@ export function RespondentCombobox({ id, value, onChange, invalid }: RespondentC
                         invalid && 'border-destructive',
                     )}
                 >
-                    <span className="truncate text-left">
+                    <span className="min-w-0 truncate text-left">
                         {label ?? 'Cari nama atau kode responden'}
                         {value && 'newName' in value && <span className="text-muted-foreground ml-2 text-xs">(responden baru)</span>}
                     </span>

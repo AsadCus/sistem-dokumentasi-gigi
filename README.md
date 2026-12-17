@@ -59,6 +59,7 @@ Done:
 - Private photo storage: browser compression, server re-encoding without metadata, thumbnails, authorized photo URLs, daily cleanup of unsaved uploads
 - Examination detail page with the folder tree and a photo viewer
 - Storage Data: all examinations as a table or gallery, filters (search, location, PHP category, date range, researcher for admins), side panel with photos, single and bulk delete
+- Phones first: bottom navigation, card lists with a Filter sheet, compact header with a back button, installable to the home screen (manifest and icons, no offline cache)
 
 Next: editing an examination, analysis, dashboard and Excel export. Progress is tracked in the project's Google Drive tracker.
 

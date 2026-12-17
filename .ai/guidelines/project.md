@@ -27,6 +27,10 @@ Read `docs/SPEC.md` before changing behavior. It is the source of truth for scop
 
 ## Frontend conventions
 
+- Phones come first: the app is used mostly on phones. Design and check every page at 390 px wide before desktop: no horizontal overflow (give flex/grid children `min-w-0`, and truncating text inside buttons `min-w-0`), tap targets of at least 40 px, and nothing hidden behind the bottom navigation (`MobileBottomNav`; fixed or sticky bars sit at `bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0`).
+- Lists on phones use `DataTable`'s `mobileCard` and its "Filter" sheet instead of a table.
+- Do not add a service worker or any offline cache: patient photos must never be stored on the device.
+
 - Routes come from Wayfinder (`@/routes/...`, `@/actions/...`); never hardcode URLs. Import route modules under an alias when the name could clash with a prop, e.g. `import respondentRoutes from '@/routes/respondents'`.
 - Every form field uses `FormField` from `@/components/form-field` (see the `form-development` skill).
 - Server-side lists use `DataTable` from `@/components/data-table`; keep table state in the URL.

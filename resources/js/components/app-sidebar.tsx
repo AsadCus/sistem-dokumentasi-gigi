@@ -1,38 +1,9 @@
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
+import { mainNavItems } from '@/lib/navigation';
 import { Link } from '@inertiajs/react';
-import { ClipboardPlus, FolderOpen, LayoutGrid, MapPin, Users } from 'lucide-react';
 import AppLogo from './app-logo';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Beranda',
-        url: '/dashboard',
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Input pemeriksaan',
-        url: '/examinations/create',
-        icon: ClipboardPlus,
-    },
-    {
-        title: 'Storage Data',
-        url: '/examinations',
-        icon: FolderOpen,
-    },
-    {
-        title: 'Responden',
-        url: '/respondents',
-        icon: Users,
-    },
-    {
-        title: 'Lokasi',
-        url: '/locations',
-        icon: MapPin,
-    },
-];
 
 export function AppSidebar() {
     return (
