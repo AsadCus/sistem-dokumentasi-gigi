@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\ExaminationController;
+use App\Http\Controllers\ExaminationPhotoController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\PhotoUploadController;
 use App\Http\Controllers\RespondentController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -15,7 +18,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('locations/options', [LocationController::class, 'options'])->name('locations.options');
     Route::resource('locations', LocationController::class)->only(['index', 'store', 'update', 'destroy']);
 
+    Route::get('respondents/options', [RespondentController::class, 'options'])->name('respondents.options');
     Route::resource('respondents', RespondentController::class);
+
+    Route::resource('examinations', ExaminationController::class)->only(['create', 'store', 'show']);
+    Route::post('photo-uploads', [PhotoUploadController::class, 'store'])
+        ->middleware('throttle:120,1')
+        ->name('photo-uploads.store');
+    Route::get('photos/{photo}/{variant?}', [ExaminationPhotoController::class, 'show'])
+        ->whereIn('variant', ['full', 'thumb'])
+        ->name('photos.show');
 });
 
 require __DIR__.'/settings.php';

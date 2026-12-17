@@ -68,8 +68,10 @@ Location (master)
 
 ## Photos and privacy
 
-- Stored on a private disk and served only to signed-in users through a controller. No public URLs.
-- Compressed in the browser before upload (about 1 to 2 MB), then re-encoded on the server, which also strips EXIF data (including GPS) and creates a thumbnail.
+- Stored on a private disk and served only to signed-in users who may see the examination, through a controller. No public URLs.
+- Compressed in the browser before upload (at most 2560 px and about 1.5 MB, as JPEG), then re-encoded on the server, which applies the orientation, strips all metadata (EXIF, including GPS) and creates a 480 px thumbnail.
+- Upload flow: each photo is uploaded on its own as soon as it is picked (`POST /photo-uploads`) to a private temporary folder of the uploading user, and the form only sends the returned tokens. Saving creates the respondent, examination, folders and photos in one transaction; if it fails, nothing is saved and no photo files remain. Uploads that are never saved are deleted daily by `photos:prune-temporary` (needs the Laravel scheduler cron on the server).
+- Accepted formats: JPG, PNG, WEBP. HEIC files that the browser cannot convert are rejected with a message asking for JPG.
 
 ## Export
 

@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\Gender;
 use App\Http\Requests\RespondentRequest;
+use App\Http\Resources\RespondentResource;
 use App\Models\Examination;
 use App\Models\ExaminationFolder;
 use App\Models\Location;
 use App\Models\Respondent;
 use App\Support\TableQuery;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -64,6 +66,31 @@ class RespondentController extends Controller
             ],
             'locations' => Location::orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    /**
+     * Respondents for the searchable select in the examination form, with the dates they
+     * were already examined so the form can warn about a same-day duplicate.
+     */
+    public function options(Request $request): JsonResponse
+    {
+        $search = trim(mb_substr((string) $request->query('search', ''), 0, 100));
+
+        $respondents = Respondent::query()
+            ->visibleTo($request->user())
+            ->with(['location:id,name', 'examinations:id,respondent_id,examined_at'])
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('code', 'like', "%{$search}%")))
+            ->orderBy('name')
+            ->limit(20)
+            ->get()
+            ->map(fn (Respondent $respondent) => [
+                ...$this->respondentData($respondent),
+                'examination_dates' => $respondent->examinations->map->examined_at->map->toDateString()->unique()->values(),
+            ]);
+
+        return response()->json($respondents);
     }
 
     public function create(): Response
@@ -144,18 +171,7 @@ class RespondentController extends Controller
      */
     private function respondentData(Respondent $respondent): array
     {
-        return [
-            'id' => $respondent->id,
-            'code' => $respondent->code,
-            'name' => $respondent->name,
-            'gender' => $respondent->gender->value,
-            'gender_label' => $respondent->gender->label(),
-            'birth_date' => $respondent->birth_date->toDateString(),
-            'age' => $respondent->ageOn(),
-            'location' => ['id' => $respondent->location->id, 'name' => $respondent->location->name],
-            'notes' => $respondent->notes,
-            'created_by' => $respondent->creator ? ['id' => $respondent->creator->id, 'name' => $respondent->creator->name] : null,
-        ];
+        return RespondentResource::make($respondent)->resolve();
     }
 
     /**

@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatScore } from '@/lib/format';
+import examinationRoutes from '@/routes/examinations';
 import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem, type Respondent } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { CalendarDays, Folder, Image, MapPin, Pencil, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronRight, Folder, Image, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 interface PhpPoint {
@@ -68,7 +69,13 @@ export default function RespondentShow({ respondent, examinations }: Props) {
                         {respondent.created_by && <p className="text-muted-foreground text-xs">Dicatat oleh {respondent.created_by.name}</p>}
                         {respondent.notes && <p className="pt-2 text-sm whitespace-pre-line">{respondent.notes}</p>}
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                        <Button asChild>
+                            <Link href={examinationRoutes.create.url({ query: { respondent: respondent.id } })}>
+                                <Plus className="h-4 w-4" />
+                                Tambah pemeriksaan
+                            </Link>
+                        </Button>
                         <Button variant="outline" asChild>
                             <Link href={respondentRoutes.edit.url(respondent.id)}>
                                 <Pencil className="h-4 w-4" />
@@ -92,44 +99,47 @@ export default function RespondentShow({ respondent, examinations }: Props) {
                         ) : (
                             <ol className="divide-y">
                                 {examinations.map((examination) => (
-                                    <li
-                                        key={examination.id}
-                                        className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 md:flex-row md:items-start md:gap-6"
-                                    >
-                                        <div className="min-w-40 space-y-1">
-                                            <p className="inline-flex items-center gap-1.5 font-medium">
-                                                <CalendarDays className="text-muted-foreground h-4 w-4" />
-                                                {formatDate(examination.examined_at)}
-                                            </p>
-                                            <p className="text-muted-foreground text-xs">Umur saat diperiksa: {examination.age} tahun</p>
-                                        </div>
-                                        <div className="flex flex-1 flex-wrap gap-2">
-                                            {examination.php.map((point, index) => (
-                                                <div key={index} className="rounded-lg border px-3 py-2 text-sm">
-                                                    <p className="text-muted-foreground text-xs">
-                                                        {point.label ? `Folder ${point.label}` : 'PHP Index'}
-                                                    </p>
-                                                    <p className="font-medium">
-                                                        {formatScore(point.score)}
-                                                        {point.category && (
-                                                            <Badge variant="secondary" className="ml-2 font-normal">
-                                                                {point.category}
-                                                            </Badge>
-                                                        )}
-                                                    </p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <div className="text-muted-foreground flex gap-4 text-sm">
-                                            <span className="inline-flex items-center gap-1">
-                                                <Folder className="h-4 w-4" />
-                                                {examination.folders_count}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1">
-                                                <Image className="h-4 w-4" />
-                                                {examination.photos_count}
-                                            </span>
-                                        </div>
+                                    <li key={examination.id} className="py-1 first:pt-0 last:pb-0">
+                                        <Link
+                                            href={examinationRoutes.show.url(examination.id)}
+                                            className="hover:bg-muted/50 -mx-2 flex flex-col gap-3 rounded-lg px-2 py-3 md:flex-row md:items-start md:gap-6"
+                                        >
+                                            <div className="min-w-40 space-y-1">
+                                                <p className="inline-flex items-center gap-1.5 font-medium">
+                                                    <CalendarDays className="text-muted-foreground h-4 w-4" />
+                                                    {formatDate(examination.examined_at)}
+                                                </p>
+                                                <p className="text-muted-foreground text-xs">Umur saat diperiksa: {examination.age} tahun</p>
+                                            </div>
+                                            <div className="flex flex-1 flex-wrap gap-2">
+                                                {examination.php.map((point, index) => (
+                                                    <div key={index} className="rounded-lg border px-3 py-2 text-sm">
+                                                        <p className="text-muted-foreground text-xs">
+                                                            {point.label ? `Folder ${point.label}` : 'PHP Index'}
+                                                        </p>
+                                                        <p className="font-medium">
+                                                            {formatScore(point.score)}
+                                                            {point.category && (
+                                                                <Badge variant="secondary" className="ml-2 font-normal">
+                                                                    {point.category}
+                                                                </Badge>
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="text-muted-foreground flex gap-4 text-sm">
+                                                <span className="inline-flex items-center gap-1">
+                                                    <Folder className="h-4 w-4" />
+                                                    {examination.folders_count}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1">
+                                                    <Image className="h-4 w-4" />
+                                                    {examination.photos_count}
+                                                </span>
+                                                <ChevronRight className="h-4 w-4" />
+                                            </div>
+                                        </Link>
                                     </li>
                                 ))}
                             </ol>

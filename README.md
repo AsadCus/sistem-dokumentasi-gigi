@@ -55,4 +55,13 @@ Done:
 - Master data: Lokasi (datatable, add/edit dialog, in-use locations cannot be deleted) and Responden (datatable with search, filters, sorting and pagination; shared respondent form with a creatable location select; detail page with examination history)
 - Indonesian UI and validation messages
 
-Next: the examination input form and photo upload. Progress is tracked in the project's Google Drive tracker.
+- Examination input form (mobile-first): pick or create the respondent, folders up to 3 levels with a PHP Index per first-level folder, photos from camera or gallery with notes, background upload with progress, duplicate-date warning, one-transaction save
+- Private photo storage: browser compression, server re-encoding without metadata, thumbnails, authorized photo URLs, daily cleanup of unsaved uploads
+- Examination detail page with the folder tree and a photo viewer
+
+Next: Storage Data (examinations datatable and gallery), editing an examination, analysis and export. Progress is tracked in the project's Google Drive tracker.
+
+## Deployment notes
+
+- Add a cron entry that runs `php artisan schedule:run` every minute (Hostinger: hPanel > Advanced > Cron Jobs); it deletes photo uploads that were never saved.
+- Photos live in `storage/app/private/photos`; include that folder in backups.

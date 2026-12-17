@@ -19,26 +19,45 @@ class RespondentRequest extends FormRequest
      */
     public function rules(): array
     {
+        return self::fieldRules();
+    }
+
+    /**
+     * Respondent field rules, optionally nested under a prefix (e.g. "respondent.") when the
+     * respondent is saved as part of another form.
+     *
+     * @return array<string, mixed>
+     */
+    public static function fieldRules(string $prefix = ''): array
+    {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'gender' => ['required', Rule::enum(Gender::class)],
-            'birth_date' => ['required', 'date', 'before_or_equal:today'],
+            $prefix.'name' => ['required', 'string', 'max:255'],
+            $prefix.'gender' => ['required', Rule::enum(Gender::class)],
+            $prefix.'birth_date' => ['required', 'date', 'before_or_equal:today'],
             // Either an existing location, or a new name typed into the select.
-            'location_id' => ['nullable', 'required_without:location_name', 'integer', 'exists:locations,id'],
-            'location_name' => ['nullable', 'required_without:location_id', 'string', 'max:255'],
-            'notes' => ['nullable', 'string', 'max:2000'],
+            $prefix.'location_id' => ['nullable', 'required_without:'.$prefix.'location_name', 'integer', 'exists:locations,id'],
+            $prefix.'location_name' => ['nullable', 'required_without:'.$prefix.'location_id', 'string', 'max:255'],
+            $prefix.'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
     public function attributes(): array
     {
+        return self::fieldAttributes();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function fieldAttributes(string $prefix = ''): array
+    {
         return [
-            'name' => 'nama',
-            'gender' => 'jenis kelamin',
-            'birth_date' => 'tanggal lahir',
-            'location_id' => 'lokasi',
-            'location_name' => 'lokasi',
-            'notes' => 'catatan',
+            $prefix.'name' => 'nama',
+            $prefix.'gender' => 'jenis kelamin',
+            $prefix.'birth_date' => 'tanggal lahir',
+            $prefix.'location_id' => 'lokasi',
+            $prefix.'location_name' => 'lokasi',
+            $prefix.'notes' => 'catatan',
         ];
     }
 
