@@ -53,7 +53,7 @@ export function PhotoCard({
                 <button type="button" onClick={onAnnotate} className="block h-full w-full" aria-label="Tandai foto">
                     <img
                         src={photo.previewUrl}
-                        alt={photo.notes || photo.file.name}
+                        alt={photo.notes || photo.originalName || 'Foto pemeriksaan'}
                         onLoad={(event) => !photo.width && onDimensions(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
                         className="h-full w-full object-cover"
                     />

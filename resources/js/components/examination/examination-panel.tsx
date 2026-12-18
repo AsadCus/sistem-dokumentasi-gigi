@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 import examinationRoutes from '@/routes/examinations';
 import { Link, router } from '@inertiajs/react';
-import { CalendarDays, ExternalLink, ImageOff, MapPin, X } from 'lucide-react';
+import { CalendarDays, ExternalLink, ImageOff, MapPin, Pencil, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 /** Detail of the selected examination next to the Storage Data list (wide screens). */
@@ -84,8 +84,13 @@ export function ExaminationPanel({ detail, onClose }: { detail: ExaminationDetai
                 )}
             </div>
 
-            <div className="border-t p-3">
-                <Button asChild variant="outline" className="w-full">
+            <div className="flex gap-2 border-t p-3">
+                <Button asChild variant="outline" size="icon" className="shrink-0">
+                    <Link href={examinationRoutes.edit.url(examination.id)} aria-label="Ubah pemeriksaan">
+                        <Pencil className="h-4 w-4" />
+                    </Link>
+                </Button>
+                <Button asChild variant="outline" className="flex-1">
                     <Link href={examinationRoutes.show.url(examination.id)}>
                         <ExternalLink className="h-4 w-4" />
                         Buka halaman pemeriksaan

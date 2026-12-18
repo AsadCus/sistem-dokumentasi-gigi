@@ -8,6 +8,8 @@ import { type Annotations, hasStrokes } from '@/lib/annotations';
 
 export interface DraftFolder {
     key: string;
+    /** Database id of a folder that already exists (edit form); null for a new one. */
+    id: number | null;
     parentKey: string | null;
     name: string;
     phpScore: string;
@@ -17,9 +19,16 @@ export type PhotoStatus = 'queued' | 'uploading' | 'done' | 'error';
 
 export interface DraftPhoto {
     key: string;
+    /** Database id of a saved photo (edit form); null for a new upload. */
+    id: number | null;
     folderKey: string | null;
-    file: File;
+    /** The picked file, for new photos only. */
+    file: File | null;
+    originalName: string | null;
+    /** Small image for the card. */
     previewUrl: string;
+    /** Full-size image for the marking editor. */
+    imageUrl: string;
     /** Natural size of the preview, known once it has loaded; needed to draw markings over it. */
     width: number;
     height: number;
@@ -120,16 +129,68 @@ export function draftPayload(draft: Draft) {
     return {
         folders: draft.folders.map((folder) => ({
             key: folder.key,
+            id: folder.id,
             parent_key: folder.parentKey,
             name: folder.name.trim(),
             php_score: folder.parentKey === null && folder.phpScore !== '' ? folder.phpScore : null,
         })),
         photos: draft.photos.map((photo) => ({
+            id: photo.id,
             token: photo.token,
             folder_key: photo.folderKey,
             notes: photo.notes.trim() || null,
-            original_name: photo.file.name,
+            original_name: photo.originalName,
             annotations: hasStrokes(photo.annotations) ? photo.annotations : null,
+        })),
+    };
+}
+
+/** A saved folder or photo as the edit page receives it. */
+export interface ExistingFolder {
+    id: number;
+    parent_id: number | null;
+    name: string;
+    php_score: string | null;
+}
+
+export interface ExistingPhoto {
+    id: number;
+    folder_id: number | null;
+    notes: string | null;
+    original_name: string | null;
+    width: number | null;
+    height: number | null;
+    url: string;
+    thumb_url: string;
+    annotations?: Annotations | null;
+}
+
+/** Rebuilds the form's draft from a saved examination; keys are derived from the ids. */
+export function draftFromExisting(folders: ExistingFolder[], photos: ExistingPhoto[]): Draft {
+    return {
+        folders: folders.map((folder) => ({
+            key: `f${folder.id}`,
+            id: folder.id,
+            parentKey: folder.parent_id ? `f${folder.parent_id}` : null,
+            name: folder.name,
+            phpScore: folder.php_score ?? '',
+        })),
+        photos: photos.map((photo) => ({
+            key: `p${photo.id}`,
+            id: photo.id,
+            folderKey: photo.folder_id ? `f${photo.folder_id}` : null,
+            file: null,
+            originalName: photo.original_name,
+            previewUrl: photo.thumb_url,
+            imageUrl: photo.url,
+            width: photo.width ?? 0,
+            height: photo.height ?? 0,
+            annotations: photo.annotations ?? null,
+            notes: photo.notes ?? '',
+            status: 'done',
+            progress: 100,
+            token: null,
+            error: null,
         })),
     };
 }

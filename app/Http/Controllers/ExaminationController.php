@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateExamination;
+use App\Actions\UpdateExamination;
 use App\Enums\PhpCategory;
 use App\Http\Requests\StoreExaminationRequest;
+use App\Http\Requests\UpdateExaminationRequest;
 use App\Http\Resources\ExaminationDetailResource;
 use App\Http\Resources\RespondentResource;
 use App\Models\Examination;
@@ -90,7 +92,9 @@ class ExaminationController extends Controller
     {
         $examination = $createExamination->handle($request->user(), $request->validated());
 
-        return to_route('examinations.show', $examination)->with('success', 'Dokumentasi pemeriksaan berhasil disimpan.');
+        return to_route('examinations.show', $examination)
+            ->with('success', 'Dokumentasi pemeriksaan berhasil disimpan.')
+            ->with('created', true);
     }
 
     public function show(Examination $examination): Response
@@ -98,6 +102,45 @@ class ExaminationController extends Controller
         Gate::authorize('view', $examination);
 
         return Inertia::render('examinations/show', ExaminationDetailResource::make(ExaminationDetailResource::loadRelations($examination))->resolve());
+    }
+
+    public function edit(Examination $examination): Response
+    {
+        Gate::authorize('update', $examination);
+
+        $examination->load(['respondent.location:id,name', 'folders', 'photos']);
+
+        return Inertia::render('examinations/edit', [
+            'examination' => [
+                'id' => $examination->id,
+                'examined_at' => $examination->examined_at->toDateString(),
+                'php_score' => $examination->php_score,
+                'notes' => $examination->notes,
+            ],
+            'respondent' => RespondentResource::make($examination->respondent)->resolve(),
+            // Flat lists in display order; the form rebuilds the tree from parent ids.
+            'folders' => $examination->folders->sortBy([['depth', 'asc'], ['sort_order', 'asc']])->map(fn (ExaminationFolder $folder) => [
+                'id' => $folder->id,
+                'parent_id' => $folder->parent_id,
+                'name' => $folder->name,
+                'php_score' => $folder->php_score,
+            ])->values(),
+            'photos' => $examination->photos->sortBy('sort_order')->map(fn (ExaminationPhoto $photo) => [
+                'folder_id' => $photo->folder_id,
+                ...ExaminationDetailResource::photoData(collect([$photo]))[0],
+            ])->values(),
+            'folderNameSuggestions' => ExaminationFolder::SUGGESTED_NAMES,
+            'maxFolderDepth' => ExaminationFolder::MAX_DEPTH,
+        ]);
+    }
+
+    public function update(UpdateExaminationRequest $request, Examination $examination, UpdateExamination $updateExamination): RedirectResponse
+    {
+        Gate::authorize('update', $examination);
+
+        $updateExamination->handle($request->user(), $examination, $request->validated());
+
+        return to_route('examinations.show', $examination)->with('success', 'Perubahan pemeriksaan disimpan.');
     }
 
     /**

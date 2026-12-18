@@ -3,6 +3,7 @@ import {
     type Draft,
     type DraftFolder,
     type DraftPhoto,
+    draftFromExisting,
     draftPayload,
     folderDepth,
     folderPath,
@@ -10,12 +11,15 @@ import {
     removeFolderKeepingContents,
 } from './examination-draft';
 
-const folder = (key: string, parentKey: string | null, name = key, phpScore = ''): DraftFolder => ({ key, parentKey, name, phpScore });
+const folder = (key: string, parentKey: string | null, name = key, phpScore = ''): DraftFolder => ({ key, id: null, parentKey, name, phpScore });
 const photo = (key: string, folderKey: string | null): DraftPhoto => ({
     key,
+    id: null,
     folderKey,
     file: new File(['x'], `${key}.jpg`),
+    originalName: `${key}.jpg`,
     previewUrl: '',
+    imageUrl: '',
     width: 800,
     height: 600,
     annotations: null,
@@ -79,6 +83,35 @@ describe('draftPayload', () => {
         const payload = draftPayload(draft);
 
         expect(payload.folders.map((f) => f.php_score)).toEqual(['2.1', null, null, '0.8']);
-        expect(payload.photos[1]).toEqual({ token: 'token-p2', folder_key: 'atas', notes: null, original_name: 'p2.jpg', annotations: null });
+        expect(payload.photos[1]).toEqual({
+            id: null,
+            token: 'token-p2',
+            folder_key: 'atas',
+            notes: null,
+            original_name: 'p2.jpg',
+            annotations: null,
+        });
+    });
+});
+
+describe('draftFromExisting', () => {
+    it('rebuilds a saved tree and sends existing ids back unchanged', () => {
+        const draft = draftFromExisting(
+            [
+                { id: 1, parent_id: null, name: 'pre', php_score: '2.10' },
+                { id: 2, parent_id: 1, name: 'detail', php_score: null },
+            ],
+            [{ id: 9, folder_id: 2, notes: null, original_name: 'a.jpg', width: 800, height: 600, url: '/photos/9', thumb_url: '/photos/9/thumb' }],
+        );
+
+        expect(folderPath(draft.folders, 'f2')).toBe('pre / detail');
+        expect(draft.photos[0]).toMatchObject({ folderKey: 'f2', status: 'done', previewUrl: '/photos/9/thumb', imageUrl: '/photos/9' });
+
+        const payload = draftPayload(draft);
+        expect(payload.folders).toEqual([
+            { key: 'f1', id: 1, parent_key: null, name: 'pre', php_score: '2.10' },
+            { key: 'f2', id: 2, parent_key: 'f1', name: 'detail', php_score: null },
+        ]);
+        expect(payload.photos[0]).toMatchObject({ id: 9, token: null, folder_key: 'f2' });
     });
 });

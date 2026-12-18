@@ -10,7 +10,7 @@ import examinationRoutes from '@/routes/examinations';
 import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, CheckCircle2, ImageOff, MapPin, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ImageOff, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 export default function ExaminationShow({ examination, respondent, folders, photos }: ExaminationDetail) {
@@ -32,7 +32,7 @@ export default function ExaminationShow({ examination, respondent, folders, phot
             <Head title={`Pemeriksaan ${respondent.name} ${formatDate(examination.examined_at)}`} />
 
             <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
-                {flash.success && (
+                {flash.created && flash.success && (
                     <div className="flex flex-col gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-green-900 sm:flex-row sm:items-center dark:border-green-900 dark:bg-green-950 dark:text-green-100">
                         <CheckCircle2 className="h-6 w-6 shrink-0" />
                         <div className="flex-1">
@@ -70,10 +70,18 @@ export default function ExaminationShow({ examination, respondent, folders, phot
                         </p>
                         {examination.notes && <p className="pt-2 text-sm whitespace-pre-line">{examination.notes}</p>}
                     </div>
-                    <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setConfirmingDelete(true)}>
-                        <Trash2 className="h-4 w-4" />
-                        Hapus
-                    </Button>
+                    <div className="flex shrink-0 gap-2">
+                        <Button asChild variant="outline">
+                            <Link href={examinationRoutes.edit.url(examination.id)}>
+                                <Pencil className="h-4 w-4" />
+                                Ubah
+                            </Link>
+                        </Button>
+                        <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setConfirmingDelete(true)}>
+                            <Trash2 className="h-4 w-4" />
+                            Hapus
+                        </Button>
+                    </div>
                 </div>
 
                 {folders.length === 0 && (

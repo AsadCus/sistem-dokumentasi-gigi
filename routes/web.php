@@ -20,7 +20,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('respondents', RespondentController::class);
 
     Route::delete('examinations', [ExaminationController::class, 'destroyMany'])->name('examinations.destroy-many');
-    Route::resource('examinations', ExaminationController::class)->except(['edit', 'update']);
+    Route::resource('examinations', ExaminationController::class);
     Route::post('photo-uploads', [PhotoUploadController::class, 'store'])
         ->middleware('throttle:120,1')
         ->name('photo-uploads.store');

@@ -52,6 +52,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                // Set right after a new examination is saved, for the "berhasil" banner.
+                'created' => fn () => (bool) $request->session()->get('created'),
             ],
         ]);
     }
