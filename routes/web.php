@@ -21,6 +21,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('respondents/options', [RespondentController::class, 'options'])->name('respondents.options');
     Route::resource('respondents', RespondentController::class);
 
+    Route::get('examinations/export', [ExaminationController::class, 'export'])->name('examinations.export');
     Route::delete('examinations', [ExaminationController::class, 'destroyMany'])->name('examinations.destroy-many');
     Route::resource('examinations', ExaminationController::class);
     Route::post('photo-uploads', [PhotoUploadController::class, 'store'])

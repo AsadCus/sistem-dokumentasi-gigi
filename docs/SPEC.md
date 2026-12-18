@@ -60,7 +60,7 @@ Location (master)
    - Date, PHP Index (optional), notes. Warns when the respondent already has an examination on that date.
    - Folders (up to 3 levels), photos from **Kamera** or **Galeri**, notes per photo, preview, reorder, remove, upload progress.
    - Success screen.
-4. **Storage Data:** examinations datatable with table and gallery views (the choice is kept in the URL), a detail panel with the photos on wide screens (phones open the detail page), filters (name/code, date range, location, PHP category matching the examination or any first-level folder, and researcher for admins), sorting, bulk delete, photo lightbox. Deleting an examination is a soft delete: it disappears from the app, including its photos, but stays in the database. Excel export comes with T-15.
+4. **Storage Data:** examinations datatable with table and gallery views (the choice is kept in the URL), a detail panel with the photos on wide screens (phones open the detail page), filters (name/code, date range, location, PHP category matching the examination or any first-level folder, and researcher for admins), sorting, bulk delete, photo lightbox. Deleting an examination is a soft delete: it disappears from the app, including its photos, but stays in the database. Exports to Excel (see Export).
 5. **Examination detail/edit:** the detail page shows the folder tree and photos; "Ubah" opens the same form as Input pemeriksaan with everything filled in: date, notes, PHP Index, folders (add, rename, nest, reorder, delete with contents moved up) and photos (add, remove, move with "Pindah ke folder", reorder, notes, markings). Saving sends the complete new state and `UpdateExamination` applies it in one transaction; photos removed in the form are deleted with their files. The respondent stays the same (their details are edited on the respondent page).
 6. **Responden:** datatable, shared form, detail page with examination history.
 7. **Analisis:** four charts over the PHP data points the user may see, filtered by location, date range and (admins) researcher: average PHP per location (sorted, with a dashed overall-average line), category share per location (100% stacked bars in an ordered single-hue ramp), monthly average PHP (0 to 5 scale, every month between the first and last examination), and examinations per month. Every chart has hover details and a table view with the exact values.
@@ -83,7 +83,13 @@ Location (master)
 
 ## Export
 
-Excel, one row per PHP data point (examination, or first-level folder), with respondent, location, date, PHP Index, category and photo count.
+The "Excel" button on Storage Data downloads an .xlsx file (`dokumentasi-gigi-YYYY-MM-DD.xlsx`) of the ticked examinations, or, when none are ticked, of every examination matching the current search and filters (the same query as the list, so a researcher only ever exports their own data). Three sheets:
+
+- **Data PHP:** one row per PHP data point: an examination without folders, or each first-level folder. Columns: code, name, gender, birth date, location, examination date, age at the examination, folder ("-" for the examination itself), PHP Index (a number), category, photo count (a folder includes its subfolders), examination notes, and "Dicatat oleh" for admins. Unscored data points are included with an empty PHP Index.
+- **Pemeriksaan:** one row per examination, with folder and photo counts and its PHP Index values as text.
+- **Keterangan:** when and by whom it was exported, the filters or selection used, and how to read the sheets.
+
+Dates are real Excel dates shown as dd/mm/yyyy. Each export is recorded in the activity log with its filters. The file is built in `storage/app/private/exports` and deleted once sent.
 
 ## Out of scope for now
 

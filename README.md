@@ -59,13 +59,14 @@ Done:
 - Private photo storage: browser compression, server re-encoding without metadata, thumbnails, authorized photo URLs, daily cleanup of unsaved uploads
 - Examination detail page with the folder tree and a photo viewer
 - Storage Data: all examinations as a table or gallery, filters (search, location, PHP category, date range, researcher for admins), side panel with photos, single and bulk delete
+- Excel export from Storage Data: the filtered or ticked examinations, one row per PHP data point plus a per-examination sheet (OpenSpout)
 - Analisis: PHP per location, category share per location, monthly trend and examinations per month (Recharts), with filters and table views
 - Edit examination: the input form reopened with everything filled in; one-transaction sync of details, folders and photos
 - Beranda: totals, average PHP Index with the category spread, and the latest examinations, scoped to the user
 - Photo markings: free-hand drawing with preset colours in the form and the photo viewer (pinch to zoom), stored separately from the untouched original, flattened JPEG download
 - Phones first: bottom navigation, card lists with a Filter sheet, compact header with a back button, installable to the home screen (manifest and icons, no offline cache)
 
-Next: editing an examination, analysis, dashboard and Excel export. Progress is tracked in the project's Google Drive tracker.
+Next: the final UI pass, testing with the research team and deployment. Progress is tracked in the project's Google Drive tracker.
 
 ## Deployment notes
 

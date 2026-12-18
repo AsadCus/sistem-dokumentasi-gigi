@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateExamination;
+use App\Actions\ExportExaminations;
 use App\Actions\UpdateExamination;
 use App\Enums\PhpCategory;
 use App\Http\Requests\StoreExaminationRequest;
@@ -15,16 +16,19 @@ use App\Models\ExaminationPhoto;
 use App\Models\Location;
 use App\Models\Respondent;
 use App\Models\User;
+use App\Support\StorageDataQuery;
 use App\Support\TableQuery;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ExaminationController extends Controller
 {
@@ -39,11 +43,7 @@ class ExaminationController extends Controller
         $user = $request->user();
         $table = TableQuery::fromRequest($request, self::SORTABLE, 'examined_at', 'desc');
         $filters = $request->validate([
-            'location' => ['nullable', 'integer'],
-            'category' => ['nullable', Rule::enum(PhpCategory::class)],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d'],
-            'researcher' => ['nullable', 'integer'],
+            ...self::filterRules(),
             'view' => ['nullable', Rule::in(['table', 'gallery'])],
             'selected' => ['nullable', 'integer'],
         ]);
@@ -172,12 +172,89 @@ class ExaminationController extends Controller
     }
 
     /**
+     * Downloads Storage Data as an Excel file: the ticked examinations when `ids` is given,
+     * otherwise every examination matching the page's current search and filters.
+     */
+    public function export(Request $request, ExportExaminations $exportExaminations): BinaryFileResponse
+    {
+        $user = $request->user();
+        $validated = $request->validate([
+            ...self::filterRules(),
+            'search' => ['nullable', 'string', 'max:100'],
+            'ids' => ['nullable', 'array', 'max:500'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        if (! empty($validated['ids'])) {
+            $examinations = Examination::query()->visibleTo($user)->whereKey($validated['ids']);
+            $description = [['Data', 'Pemeriksaan yang dipilih ('.count($validated['ids']).')']];
+        } else {
+            $search = trim((string) ($validated['search'] ?? '')) ?: null;
+            $examinations = StorageDataQuery::for($user, $validated, $search);
+            $description = $this->describeFilters($user, $validated, $search);
+        }
+
+        $path = $exportExaminations->handle($user, $examinations, $description);
+
+        activity('export')
+            ->causedBy($user)
+            ->withProperties(['ids' => $validated['ids'] ?? null, 'filters' => collect($validated)->except('ids')->filter()->all()])
+            ->log('Mengekspor Storage Data ke Excel');
+
+        return response()
+            ->download($path, 'dokumentasi-gigi-'.now()->format('Y-m-d').'.xlsx')
+            ->deleteFileAfterSend();
+    }
+
+    /**
+     * The Storage Data filters, shared by the page and its export.
+     *
+     * @return array<string, list<mixed>>
+     */
+    private static function filterRules(): array
+    {
+        return [
+            'location' => ['nullable', 'integer'],
+            'category' => ['nullable', Rule::enum(PhpCategory::class)],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'researcher' => ['nullable', 'integer'],
+        ];
+    }
+
+    /**
+     * The export's filters as readable lines for its "Keterangan" sheet.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array{0: string, 1: string}>
+     */
+    private function describeFilters(User $user, array $filters, ?string $search): array
+    {
+        $date = fn (?string $value) => $value ? Carbon::parse($value)->format('d/m/Y') : null;
+
+        return collect([
+            'Pencarian' => $search,
+            'Lokasi' => isset($filters['location']) ? Location::find($filters['location'])?->name : null,
+            'Kategori' => isset($filters['category'])
+                ? PhpCategory::from($filters['category'])->label().' (pemeriksaan dengan setidaknya satu data PHP Index berkategori ini; data lain dari pemeriksaan yang sama ikut tercantum)'
+                : null,
+            'Dari tanggal' => $date($filters['from'] ?? null),
+            'Sampai tanggal' => $date($filters['to'] ?? null),
+            'Peneliti' => $user->isAdmin() && isset($filters['researcher']) ? User::find($filters['researcher'])?->name : null,
+        ])
+            ->filter()
+            ->map(fn (string $value, string $label) => [$label, $value])
+            ->values()
+            ->whenEmpty(fn ($lines) => $lines->push(['Filter', 'Tidak ada (semua data)']))
+            ->all();
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      */
     private function paginate(User $user, TableQuery $table, array $filters): LengthAwarePaginator
     {
-        return Examination::query()
-            ->visibleTo($user)
+        return StorageDataQuery::for($user, $filters, $table->search)
             ->select('examinations.*')
             ->with(['respondent:id,code,name,birth_date,location_id', 'respondent.location:id,name', 'topFolders', 'creator:id,name'])
             ->withCount(['photos', 'folders'])
@@ -186,18 +263,6 @@ class ExaminationController extends Controller
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->limit(1)])
-            ->when($table->search, fn (Builder $query, string $search) => $query->whereHas('respondent', fn (Builder $respondents) => $respondents
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('code', 'like', "%{$search}%")))
-            ->when($filters['location'] ?? null, fn (Builder $query, $location) => $query
-                ->whereHas('respondent', fn (Builder $respondents) => $respondents->where('location_id', $location)))
-            ->when($user->isAdmin() ? ($filters['researcher'] ?? null) : null, fn (Builder $query, $researcher) => $query
-                ->whereHas('respondent', fn (Builder $respondents) => $respondents->where('created_by', $researcher)))
-            ->when($filters['from'] ?? null, fn (Builder $query, $from) => $query->whereDate('examined_at', '>=', $from))
-            ->when($filters['to'] ?? null, fn (Builder $query, $to) => $query->whereDate('examined_at', '<=', $to))
-            ->when($filters['category'] ?? null, fn (Builder $query, $category) => $query->where(fn (Builder $query) => $query
-                ->where('php_category', $category)
-                ->orWhereHas('topFolders', fn (Builder $folders) => $folders->where('php_category', $category))))
             ->tap(fn (Builder $query) => match ($table->sort) {
                 'respondent' => $query->orderBy(Respondent::select('name')->whereColumn('respondents.id', 'examinations.respondent_id'), $table->direction),
                 'location' => $query->orderBy(Location::select('locations.name')

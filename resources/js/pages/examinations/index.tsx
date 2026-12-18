@@ -15,7 +15,7 @@ import examinationRoutes from '@/routes/examinations';
 import { type BreadcrumbItem, type LocationOption, type Paginated, type SharedData, type TableFilters } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Folder, Image, ImageOff, LayoutGrid, MousePointerClick, Plus, Rows3, Trash2, X } from 'lucide-react';
+import { FileSpreadsheet, Folder, Image, ImageOff, LayoutGrid, MousePointerClick, Plus, Rows3, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Storage Data', href: '/examinations' }];
@@ -304,6 +304,7 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
                             checked.length > 0 ? (
                                 <>
                                     <span className="text-muted-foreground text-sm whitespace-nowrap">{checked.length} dipilih</span>
+                                    <ExportButton href={examinationRoutes.export.url({ query: { ids: checked } })} />
                                     <Button
                                         variant="outline"
                                         className="text-destructive hover:text-destructive"
@@ -335,6 +336,21 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
                                             <LayoutGrid className="h-4 w-4" />
                                         </ToggleGroupItem>
                                     </ToggleGroup>
+                                    {examinations.total > 0 && (
+                                        <ExportButton
+                                            href={examinationRoutes.export.url({
+                                                query: cleanParams({
+                                                    search: filters.search,
+                                                    location: filters.location,
+                                                    category: filters.category,
+                                                    researcher: filters.researcher,
+                                                    from: filters.from,
+                                                    to: filters.to,
+                                                }),
+                                            })}
+                                            title={`Export ${examinations.total} pemeriksaan ke Excel`}
+                                        />
+                                    )}
                                     <Button asChild className="hidden md:inline-flex">
                                         <Link href={examinationRoutes.create.url()}>
                                             <Plus className="h-4 w-4" />
@@ -374,6 +390,18 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
 }
 
 /** Query parameters without empty values, so URLs stay short. */
+/** A plain link, not an Inertia visit: the server answers with a file download. */
+function ExportButton({ href, title = 'Export ke Excel' }: { href: string; title?: string }) {
+    return (
+        <Button variant="outline" asChild className="size-10 sm:size-auto">
+            <a href={href} title={title} aria-label={title}>
+                <FileSpreadsheet className="h-4 w-4" />
+                <span className="hidden sm:inline">Excel</span>
+            </a>
+        </Button>
+    );
+}
+
 function cleanParams(params: Record<string, string | number | null | undefined>): Record<string, string | number> {
     return Object.fromEntries(Object.entries(params).filter(([, value]) => value !== null && value !== undefined && value !== '')) as Record<
         string,
