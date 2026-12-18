@@ -26,6 +26,8 @@ git -C "$REPO" checkout --quiet --detach "$REF"
 # Build under the app folder: shared hosts often mount /tmp noexec, which stops esbuild (Vite).
 export TMPDIR="$APP_DIR/build-tmp"
 mkdir -p "$TMPDIR"
+# Shared hosts cap processes per account; Tailwind's Rust engine (rayon) cannot start its thread pool there.
+export RAYON_NUM_THREADS="${RAYON_NUM_THREADS:-1}"
 
 RELEASE_ID="$(date -u +%Y%m%d%H%M%S)-$(git -C "$REPO" rev-parse --short HEAD)"
 ARCHIVE="$APP_DIR/releases/$RELEASE_ID.tar.gz"
