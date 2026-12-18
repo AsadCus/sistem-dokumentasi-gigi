@@ -99,13 +99,23 @@ jobs:
           PHP_BIN: ${{ vars.PHP_BIN }}
           RELEASE_ID: ${{ steps.build.outputs.id }}
         run: |
-          SSH="ssh -i $HOME/.ssh/id_deploy -p $SSH_PORT -o StrictHostKeyChecking=yes"
+          case "$SSH_PORT" in ''|*[!0-9]*) echo "::error::SSH_PORT must be a number, e.g. 65002."; exit 1 ;; esac
+          case "$SSH_HOST" in *@*|*' '*|'') echo "::error::SSH_HOST must be only the server address (no user@, no spaces)."; exit 1 ;; esac
+          OPTS=(-i "$HOME/.ssh/id_deploy" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=30)
+          ERR="$RUNNER_TEMP/ssh-error.txt"
+          # SSH errors name the cause (key refused, host key mismatch, timeout) and hold no secrets;
+          # repeat the last lines as an annotation so they show on the run's summary page.
+          fail() { echo "::error::$1: $(tail -n 5 "$ERR" | tr '\n' ' ' | cut -c1-500)"; exit 1; }
           ARCHIVE="$DEPLOY_PATH/releases/$RELEASE_ID.tar.gz"
-          $SSH "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH/releases'"
-          scp -i "$HOME/.ssh/id_deploy" -P "$SSH_PORT" -o StrictHostKeyChecking=yes \
-            "$RUNNER_TEMP/release.tar.gz" "$SSH_USER@$SSH_HOST:$ARCHIVE"
-          $SSH "$SSH_USER@$SSH_HOST" "PHP_BIN='${PHP_BIN:-php}' bash -s -- '$DEPLOY_PATH' '$RELEASE_ID' '$ARCHIVE'" \
-            < deploy/activate-release.sh
+
+          ssh "${OPTS[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH/releases'" 2> "$ERR" \
+            || fail "SSH connection failed"
+          scp "${OPTS[@]}" -P "$SSH_PORT" "$RUNNER_TEMP/release.tar.gz" "$SSH_USER@$SSH_HOST:$ARCHIVE" 2> "$ERR" \
+            || fail "Upload failed"
+          ssh "${OPTS[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "PHP_BIN='${PHP_BIN:-php}' bash -s -- '$DEPLOY_PATH' '$RELEASE_ID' '$ARCHIVE'" \
+            < deploy/activate-release.sh 2>&1 | tee "$ERR" \
+            || fail "Activation on the server failed"
 
       - name: Remove SSH key
         if: always()
