@@ -99,8 +99,11 @@ The "Excel" button on Storage Data downloads an .xlsx file (`dokumentasi-gigi-YY
 
 Dates are real Excel dates shown as dd/mm/yyyy. Each export is recorded in the activity log with its filters. The file is built in `storage/app/private/exports` and deleted once sent.
 
+## Hosting
+
+Hostinger shared hosting with MySQL (MariaDB), PHP 8.3, deployed from GitHub Actions over SSH after the tests pass; details in [DEPLOYMENT.md](DEPLOYMENT.md). The code runs outside the web root, photos stay in shared private storage across releases, and production refuses commands that would wipe the database. There is no public registration: the first admin is created on the server with `php artisan users:create-admin`.
+
 ## Out of scope for now
 
 - Photo ZIP download and PDF reports.
 - Drag-and-drop to move photos.
-- Deployment (planned after development).

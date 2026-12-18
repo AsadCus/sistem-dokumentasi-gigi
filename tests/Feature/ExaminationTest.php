@@ -91,7 +91,7 @@ class ExaminationTest extends TestCase
                 ['token' => $sub, 'folder_key' => 'f3', 'notes' => null],
                 ['token' => $root, 'folder_key' => null, 'notes' => 'kontrol'],
             ],
-        ]))->assertSessionHasNoErrors()->assertRedirect('/examinations/1')->assertSessionHas('created', true);
+        ]))->assertSessionHasNoErrors()->assertRedirect('/examinations/'.Examination::sole()->id)->assertSessionHas('created', true);
 
         $examination = Examination::with(['folders', 'photos', 'respondent.location'])->firstOrFail();
         $this->assertSame('Ahmad', $examination->respondent->name);
@@ -221,7 +221,7 @@ class ExaminationTest extends TestCase
             'photos' => [['token' => $this->upload(), 'folder_key' => 'f2', 'notes' => 'gigi depan']],
         ]));
 
-        $this->get('/examinations/1')->assertInertia(fn (Assert $page) => $page
+        $this->get('/examinations/'.Examination::sole()->id)->assertInertia(fn (Assert $page) => $page
             ->component('examinations/show')
             ->where('examination.age', 9)
             ->where('respondent.name', 'Ahmad')

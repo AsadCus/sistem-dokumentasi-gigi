@@ -21,6 +21,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            $this->command?->error('The demo seeder never runs in production. Create the first admin with: php artisan users:create-admin');
+
+            return;
+        }
+
         $admin = User::factory()->admin()->create([
             'name' => 'Admin',
             'email' => 'test@example.com',

@@ -108,7 +108,7 @@ class PhotoAnnotationTest extends TestCase
         $response = $this->get("/photos/{$photo->id}/download")
             ->assertOk()
             ->assertHeader('Content-Type', 'image/jpeg')
-            ->assertDownload('r-001-ahmad-2026-12-17-foto-1.jpg');
+            ->assertDownload(strtolower($photo->examination->respondent->fresh()->code)."-ahmad-2026-12-17-foto-{$photo->id}.jpg");
 
         $image = ImageManager::gd()->read($response->getContent());
         [$red, $green, $blue] = $image->pickColor(400, 300)->toArray();

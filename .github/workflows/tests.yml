@@ -14,6 +14,27 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    # SQLite is the local default; MariaDB matches Hostinger's MySQL (Laravel runs it in strict mode,
+    # ONLY_FULL_GROUP_BY included).
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, mariadb]
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: testing
+          MARIADB_USER: testing
+          MARIADB_PASSWORD: testing
+          MARIADB_ROOT_PASSWORD: testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,5 +72,17 @@ jobs:
       - name: Frontend Tests
         run: npm run test
 
-      - name: Backend Tests
+      - name: Backend Tests (SQLite)
+        if: matrix.database == 'sqlite'
+        run: php artisan test
+
+      - name: Backend Tests (MariaDB)
+        if: matrix.database == 'mariadb'
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: testing
+          DB_PASSWORD: testing
         run: php artisan test

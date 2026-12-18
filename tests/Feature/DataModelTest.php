@@ -22,8 +22,11 @@ class DataModelTest extends TestCase
         $first = Respondent::factory()->create();
         $second = Respondent::factory()->for(Location::factory())->create();
 
-        $this->assertSame('R-001', $first->fresh()->code);
-        $this->assertSame('R-002', $second->fresh()->code);
+        $this->assertSame(Respondent::formatCode($first->id), $first->fresh()->code);
+        $this->assertSame($first->id + 1, $second->id);
+        $this->assertSame(Respondent::formatCode($second->id), $second->fresh()->code);
+        $this->assertSame('R-001', Respondent::formatCode(1));
+        $this->assertSame('R-042', Respondent::formatCode(42));
     }
 
     public function test_age_is_calculated_on_the_examination_date(): void

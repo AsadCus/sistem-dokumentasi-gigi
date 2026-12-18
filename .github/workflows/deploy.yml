@@ -1,0 +1,96 @@
+name: deploy
+
+# Deploys main to Hostinger after the tests workflow has passed for that commit, or by hand
+# (Actions > deploy > Run workflow). Off until the repository variable DEPLOY_ENABLED is "true".
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   SSH_HOST          server IP from hPanel > Advanced > SSH Access
+#   SSH_PORT          65002 on Hostinger
+#   SSH_USER          u123456789
+#   SSH_PRIVATE_KEY   private half of a key whose public half is added in hPanel > SSH Access
+#   SSH_KNOWN_HOSTS   output of: ssh-keyscan -p 65002 <SSH_HOST>
+#   DEPLOY_PATH       app folder outside public_html, e.g. /home/u123456789/domains/example.com/app
+# Optional repository variable PHP_BIN, e.g. /opt/alt/php83/usr/bin/php, when `php` over SSH is not 8.2+.
+# See docs/DEPLOYMENT.md.
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout the tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Build release
+        id: build
+        run: |
+          RELEASE_ID="$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short HEAD)"
+          echo "id=$RELEASE_ID" >> "$GITHUB_OUTPUT"
+          deploy/build-release.sh "$RUNNER_TEMP/release.tar.gz"
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload and activate
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          PHP_BIN: ${{ vars.PHP_BIN }}
+          RELEASE_ID: ${{ steps.build.outputs.id }}
+        run: |
+          SSH="ssh -i $HOME/.ssh/id_deploy -p $SSH_PORT -o StrictHostKeyChecking=yes"
+          ARCHIVE="$DEPLOY_PATH/releases/$RELEASE_ID.tar.gz"
+          $SSH "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH/releases'"
+          scp -i "$HOME/.ssh/id_deploy" -P "$SSH_PORT" -o StrictHostKeyChecking=yes \
+            "$RUNNER_TEMP/release.tar.gz" "$SSH_USER@$SSH_HOST:$ARCHIVE"
+          $SSH "$SSH_USER@$SSH_HOST" "PHP_BIN='${PHP_BIN:-php}' bash -s -- '$DEPLOY_PATH' '$RELEASE_ID' '$ARCHIVE'" \
+            < deploy/activate-release.sh
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

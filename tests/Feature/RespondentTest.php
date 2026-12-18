@@ -35,7 +35,7 @@ class RespondentTest extends TestCase
     {
         $slb = Location::factory()->create(['name' => 'SLBN 2 Makassar']);
         $ahmad = Respondent::factory()->for($slb)->create(['name' => 'Ahmad', 'gender' => 'L']);
-        Respondent::factory()->for($slb)->create(['name' => 'Siti', 'gender' => 'P']);
+        $siti = Respondent::factory()->for($slb)->create(['name' => 'Siti', 'gender' => 'P']);
         Respondent::factory()->create(['name' => 'Ahmad Lain', 'gender' => 'L']);
         Examination::factory()->count(2)->for($ahmad)->create();
 
@@ -43,14 +43,14 @@ class RespondentTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('respondents/index')
                 ->has('respondents.data', 1)
-                ->where('respondents.data.0.code', 'R-001')
+                ->where('respondents.data.0.code', $ahmad->fresh()->code)
                 ->where('respondents.data.0.location.name', 'SLBN 2 Makassar')
                 ->where('respondents.data.0.examinations_count', 2)
                 ->where('filters.location', $slb->id)
                 ->where('filters.gender', 'L')
                 ->has('locations', 2));
 
-        $this->get('/respondents?search=R-002')
+        $this->get('/respondents?search='.$siti->fresh()->code)
             ->assertInertia(fn (Assert $page) => $page->has('respondents.data', 1)->where('respondents.data.0.name', 'Siti'));
     }
 
@@ -67,15 +67,16 @@ class RespondentTest extends TestCase
     {
         $location = Location::factory()->create();
 
-        $this->post('/respondents', [
+        $response = $this->post('/respondents', [
             'name' => 'Ahmad',
             'gender' => 'L',
             'birth_date' => '2016-12-20',
             'location_id' => $location->id,
-        ])->assertRedirect('/respondents/1')->assertSessionHas('success', 'Responden R-001 ditambahkan.');
+        ]);
 
         $respondent = Respondent::firstOrFail();
-        $this->assertSame('R-001', $respondent->code);
+        $response->assertRedirect("/respondents/{$respondent->id}")->assertSessionHas('success', "Responden {$respondent->code} ditambahkan.");
+        $this->assertSame(Respondent::formatCode($respondent->id), $respondent->code);
         $this->assertSame($location->id, $respondent->location_id);
         $this->assertSame(9, $respondent->ageOn());
     }
@@ -118,7 +119,7 @@ class RespondentTest extends TestCase
         $this->get("/respondents/{$respondent->id}")
             ->assertInertia(fn (Assert $page) => $page
                 ->component('respondents/show')
-                ->where('respondent.code', 'R-001')
+                ->where('respondent.code', $respondent->fresh()->code)
                 ->has('examinations', 2)
                 ->where('examinations.0.examined_at', '2026-12-25')
                 ->where('examinations.0.age', 10)

@@ -67,9 +67,14 @@ Done:
 - Phones first: bottom navigation, card lists with a Filter sheet, compact header with a back button, installable to the home screen (manifest and icons, no offline cache)
 - Final UI pass: clinical blue accent, PHP category colour dots, bundled font (no external requests), branded login, empty states with a first step, settings as a list on phones
 
-Next: testing with the research team and deployment. Progress is tracked in the project's Google Drive tracker.
+Next: testing with the research team and the first deployment. Progress is tracked in the project's Google Drive tracker.
 
-## Deployment notes
+## Deployment
 
-- Add a cron entry that runs `php artisan schedule:run` every minute (Hostinger: hPanel > Advanced > Cron Jobs); it deletes photo uploads that were never saved.
-- Photos live in `storage/app/private/photos`; include that folder in backups.
+Hostinger shared hosting, deployed by GitHub Actions after the tests pass on `main`: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the one-time setup, rollback and backups. In short:
+
+- The app lives outside `public_html`; the web root is a link to the live release's `public/` folder, so `.env`, code and photos are never served.
+- Releases are built in CI (Composer without dev packages, Vite assets) and switched in one step; the newest 3 stay for rollback (`deploy/rollback.sh`).
+- `deploy/env.production.example` is the production `.env` template; the first admin is created with `php artisan users:create-admin`.
+- A cron entry runs `php artisan schedule:run` every minute (it deletes photo uploads that were never saved).
+- Back up the database and `app/shared/storage/app/private/photos` together.
