@@ -71,9 +71,18 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          # Secrets pasted on Windows carry CRLF line endings, which OpenSSH cannot read ("error in libcrypto").
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          # Check the key before connecting, and show its public fingerprint (safe to log) to compare
+          # with the key added on the server.
+          if ! ssh-keygen -y -P '' -f ~/.ssh/id_deploy > "$RUNNER_TEMP/id_deploy.pub" 2> "$RUNNER_TEMP/keycheck.txt"; then
+            echo "::error::SSH_PRIVATE_KEY is not a usable private key: paste the whole private key file (not the .pub), from -----BEGIN to -----END, created without a passphrase."
+            cat "$RUNNER_TEMP/keycheck.txt"
+            exit 1
+          fi
+          echo "Deploy key fingerprint: $(ssh-keygen -lf "$RUNNER_TEMP/id_deploy.pub")"
 
       - name: Upload and activate
         env:
