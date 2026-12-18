@@ -88,12 +88,12 @@ In the repository, Settings > Secrets and variables > Actions:
 | `SSH_USER` | `u123456789` |
 | `SSH_PRIVATE_KEY` | contents of `~/.ssh/gigi_deploy` (the private key) |
 | `SSH_KNOWN_HOSTS` | output of the `ssh-keyscan` command |
-| `DEPLOY_PATH` | `/home/u123456789/domains/<domain>/app` (absolute) |
+| `DEPLOY_PATH` | `/home/u123456789/apps/<name>` (absolute, outside `domains/`) |
 
 | Variable | Value |
 | --- | --- |
 | `DEPLOY_ENABLED` | `true` (deploys stay off until this is set) |
-| `PHP_BIN` | only if step 3 needed another PHP binary |
+| `PHP_BIN` | the website's PHP, e.g. `/opt/alt/php82/usr/bin/php`, so migrations and caches run on the same version as the site |
 
 Then Actions > deploy > Run workflow. The first run creates the tables.
 

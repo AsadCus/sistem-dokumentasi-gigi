@@ -9,8 +9,9 @@ name: deploy
 #   SSH_USER          u123456789
 #   SSH_PRIVATE_KEY   private half of a key whose public half is added in hPanel > SSH Access
 #   SSH_KNOWN_HOSTS   output of: ssh-keyscan -p 65002 <SSH_HOST>
-#   DEPLOY_PATH       app folder outside public_html, e.g. /home/u123456789/domains/example.com/app
-# Optional repository variable PHP_BIN, e.g. /opt/alt/php83/usr/bin/php, when `php` over SSH is not 8.2+.
+#   DEPLOY_PATH       app folder outside public_html, e.g. /home/u123456789/apps/gigi
+# Optional repository variable PHP_BIN: the website's PHP binary (e.g. /opt/alt/php82/usr/bin/php), so
+# migrations and caches run on the same version as the site.
 # See docs/DEPLOYMENT.md.
 
 on:
