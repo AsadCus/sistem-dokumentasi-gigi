@@ -15,7 +15,10 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { LoaderCircle, Trash2, UserPlus } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Anggota tim', href: '/settings/users' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Pengaturan', href: '/settings' },
+    { title: 'Anggota tim', href: '/settings/users' },
+];
 
 interface TeamMember {
     id: number;

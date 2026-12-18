@@ -4,7 +4,7 @@ import { AnnotationEditor } from '@/components/examination/annotation-editor';
 import { FolderCard, type FolderTreeHandlers, PhotoGrid } from '@/components/examination/folder-card';
 import { type MoveTarget } from '@/components/examination/photo-card';
 import { FormField } from '@/components/form-field';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/php-category';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -316,11 +316,7 @@ export function ExaminationForm({
                                             onChange={(e) => setExamination((data) => ({ ...data, php_score: e.target.value }))}
                                             placeholder="0 - 5"
                                         />
-                                        {examCategory && (
-                                            <Badge variant="secondary" className="shrink-0 font-normal">
-                                                {examCategory}
-                                            </Badge>
-                                        )}
+                                        {examCategory && <CategoryBadge category={examCategory} className="shrink-0" />}
                                     </div>
                                 </FormField>
                             )}

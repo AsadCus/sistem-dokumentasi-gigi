@@ -1,4 +1,5 @@
 import { DataTable } from '@/components/data-table';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,7 @@ import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem, type LocationOption, type Paginated, type Respondent, type SharedData, type TableFilters } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Plus } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { useMemo } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Responden', href: '/respondents' }];
@@ -109,6 +110,21 @@ export default function RespondentsIndex({ respondents, filters, locations }: Pr
                     url={respondentRoutes.index.url()}
                     searchPlaceholder="Cari nama atau kode..."
                     emptyMessage="Belum ada responden."
+                    emptyState={
+                        <EmptyState
+                            icon={Users}
+                            title="Belum ada responden"
+                            description="Responden bisa ditambahkan langsung saat input pemeriksaan, atau di sini terlebih dahulu."
+                            action={
+                                <Button asChild>
+                                    <Link href={respondentRoutes.create.url()}>
+                                        <Plus className="h-4 w-4" />
+                                        Tambah responden
+                                    </Link>
+                                </Button>
+                            }
+                        />
+                    }
                     onRowClick={(row) => router.visit(respondentRoutes.show.url(row.id))}
                     activeFilterCount={[filters.location, filters.gender].filter(Boolean).length}
                     mobileCard={(row) => (

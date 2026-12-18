@@ -65,8 +65,9 @@ Done:
 - Beranda: totals, average PHP Index with the category spread, and the latest examinations, scoped to the user
 - Photo markings: free-hand drawing with preset colours in the form and the photo viewer (pinch to zoom), stored separately from the untouched original, flattened JPEG download
 - Phones first: bottom navigation, card lists with a Filter sheet, compact header with a back button, installable to the home screen (manifest and icons, no offline cache)
+- Final UI pass: clinical blue accent, PHP category colour dots, bundled font (no external requests), branded login, empty states with a first step, settings as a list on phones
 
-Next: the final UI pass, testing with the research team and deployment. Progress is tracked in the project's Google Drive tracker.
+Next: testing with the research team and deployment. Progress is tracked in the project's Google Drive tracker.
 
 ## Deployment notes
 

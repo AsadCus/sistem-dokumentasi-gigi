@@ -14,10 +14,8 @@ import profileRoutes from '@/routes/profile';
 import verificationRoutes from '@/routes/verification';
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Profil',
-        href: '/settings/profile',
-    },
+    { title: 'Pengaturan', href: '/settings' },
+    { title: 'Profil', href: '/settings/profile' },
 ];
 
 export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {

@@ -13,10 +13,8 @@ import { Label } from '@/components/ui/label';
 import passwordRoutes from '@/routes/password';
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Password',
-        href: '/settings/password',
-    },
+    { title: 'Pengaturan', href: '/settings' },
+    { title: 'Password', href: '/settings/password' },
 ];
 
 export default function Password() {

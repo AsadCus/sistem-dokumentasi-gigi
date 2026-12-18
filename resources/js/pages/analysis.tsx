@@ -1,5 +1,6 @@
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/php-category';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -167,9 +168,15 @@ export default function Analysis({ filters, summary, categories, byLocation, byM
 
                 {empty ? (
                     <Card>
-                        <CardContent className="text-muted-foreground py-12 text-center text-sm">
-                            {filtered ? 'Tidak ada pemeriksaan yang cocok dengan filter ini.' : 'Belum ada pemeriksaan untuk dianalisis.'}
-                        </CardContent>
+                        <EmptyState
+                            icon={BarChart3}
+                            title={filtered ? 'Tidak ada data yang cocok' : 'Belum ada data untuk dianalisis'}
+                            description={
+                                filtered
+                                    ? 'Coba ubah atau hapus filter lokasi, peneliti, atau tanggal.'
+                                    : 'Grafik muncul setelah pemeriksaan pertama disimpan.'
+                            }
+                        />
                     </Card>
                 ) : (
                     <div className="grid gap-5 lg:grid-cols-2">
@@ -234,11 +241,7 @@ function SummaryTile({ label, value, badge }: { label: string; value: string; ba
         <div className="bg-card rounded-xl border p-3 sm:p-4">
             <p className="text-muted-foreground text-xs sm:text-sm">{label}</p>
             <p className="text-xl font-semibold tabular-nums sm:text-2xl">{value}</p>
-            {badge && (
-                <Badge variant="secondary" className="mt-1 font-normal">
-                    {badge}
-                </Badge>
-            )}
+            {badge && <CategoryBadge category={badge} className="mt-1" />}
         </div>
     );
 }

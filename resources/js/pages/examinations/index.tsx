@@ -1,5 +1,6 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataTable } from '@/components/data-table';
+import { EmptyState } from '@/components/empty-state';
 import { type ExaminationDetail, type PhpPoint, PhpPoints } from '@/components/examination/examination-detail';
 import { ExaminationPanel } from '@/components/examination/examination-panel';
 import Heading from '@/components/heading';
@@ -15,7 +16,7 @@ import examinationRoutes from '@/routes/examinations';
 import { type BreadcrumbItem, type LocationOption, type Paginated, type SharedData, type TableFilters } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { FileSpreadsheet, Folder, Image, ImageOff, LayoutGrid, MousePointerClick, Plus, Rows3, Trash2, X } from 'lucide-react';
+import { FileSpreadsheet, Folder, FolderOpen, Image, ImageOff, LayoutGrid, MousePointerClick, Plus, Rows3, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Storage Data', href: '/examinations' }];
@@ -188,6 +189,21 @@ export default function ExaminationsIndex({ examinations, filters, locations, re
                         url={url}
                         searchPlaceholder="Cari nama atau kode responden..."
                         emptyMessage="Belum ada pemeriksaan."
+                        emptyState={
+                            <EmptyState
+                                icon={FolderOpen}
+                                title="Belum ada pemeriksaan"
+                                description="Setiap pemeriksaan yang Anda input, lengkap dengan foto dan PHP Index, tersimpan di sini."
+                                action={
+                                    <Button asChild>
+                                        <Link href={examinationRoutes.create.url()}>
+                                            <Plus className="h-4 w-4" />
+                                            Input pemeriksaan
+                                        </Link>
+                                    </Button>
+                                }
+                            />
+                        }
                         onRowClick={open}
                         rowClassName={(row) => (row.id === filters.selected ? 'bg-muted' : undefined)}
                         activeFilterCount={[filters.location, filters.category, filters.researcher, filters.from, filters.to].filter(Boolean).length}

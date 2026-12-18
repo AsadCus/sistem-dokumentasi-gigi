@@ -1,7 +1,7 @@
 import { AddPhotoButtons } from '@/components/examination/add-photo-buttons';
 import { type MoveTarget, PhotoCard } from '@/components/examination/photo-card';
 import { FormField } from '@/components/form-field';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/php-category';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { childFolders, type DraftFolder, type DraftPhoto, folderDepth, photosIn } from '@/lib/examination-draft';
@@ -119,11 +119,7 @@ export function FolderCard({ folder, tree }: { folder: DraftFolder; tree: Folder
                                 onChange={(e) => tree.updateFolder(folder.key, { phpScore: e.target.value })}
                                 placeholder="0 - 5"
                             />
-                            {category && (
-                                <Badge variant="secondary" className="w-fit font-normal">
-                                    {category}
-                                </Badge>
-                            )}
+                            {category && <CategoryBadge category={category} className="w-fit" />}
                         </FormField>
                     )}
                 </div>

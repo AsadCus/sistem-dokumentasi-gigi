@@ -49,7 +49,7 @@ export function MobileBottomNav() {
                         onClick={() => setMoreOpen(true)}
                         className={cn(
                             'flex h-full flex-col items-center justify-center gap-1 text-[11px]',
-                            active && MORE_URLS.includes(active) ? 'text-foreground font-medium' : 'text-muted-foreground',
+                            active && MORE_URLS.includes(active) ? 'text-primary font-medium' : 'text-muted-foreground',
                         )}
                     >
                         <Menu className="h-5 w-5" />
@@ -71,7 +71,7 @@ export function MobileBottomNav() {
                     <div className="grid gap-1 px-2">
                         <SheetLink href="/analysis" icon={BarChart3} label="Analisis" onNavigate={() => setMoreOpen(false)} />
                         <SheetLink href="/locations" icon={MapPin} label="Lokasi" onNavigate={() => setMoreOpen(false)} />
-                        <SheetLink href="/settings/profile" icon={Settings} label="Pengaturan" onNavigate={() => setMoreOpen(false)} />
+                        <SheetLink href="/settings" icon={Settings} label="Pengaturan" onNavigate={() => setMoreOpen(false)} />
                         {props.auth.can.manageUsers && (
                             <SheetLink href="/settings/users" icon={UserCog} label="Anggota tim" onNavigate={() => setMoreOpen(false)} />
                         )}
@@ -108,7 +108,7 @@ function NavLink({ href, label, icon: Icon, active }: NavLinkProps) {
             aria-current={active ? 'page' : undefined}
             className={cn(
                 'flex h-full flex-col items-center justify-center gap-1 text-[11px]',
-                active ? 'text-foreground font-medium' : 'text-muted-foreground',
+                active ? 'text-primary font-medium' : 'text-muted-foreground',
             )}
         >
             <Icon className={cn('h-5 w-5', active && 'stroke-[2.5]')} />

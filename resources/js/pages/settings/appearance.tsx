@@ -8,10 +8,8 @@ import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Tampilan',
-        href: '/settings/appearance',
-    },
+    { title: 'Pengaturan', href: '/settings' },
+    { title: 'Tampilan', href: '/settings/appearance' },
 ];
 
 export default function Appearance() {

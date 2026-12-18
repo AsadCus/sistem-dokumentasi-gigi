@@ -15,6 +15,14 @@ The client-facing version of this spec (Bahasa Indonesia) lives in the project's
 - **Design:** the client mockups are rough references only; the final UI/UX is designed separately.
 - **Phones first:** the system is used mostly on phones, at any time. Every page is designed for phones first: bottom navigation (Beranda, Storage, Input, Responden, Lainnya), card lists with a Filter sheet instead of tables, and installable to the home screen (web app manifest). There is deliberately no offline mode, so patient photos are never cached on the device.
 
+## Look and feel
+
+- One accent colour, a calm clinical blue (`--primary`: #1b64be in light mode, #6aabf1 with dark text in dark mode, both above 5.8:1 contrast), used for primary buttons, the active navigation item, the Input button, focus rings and the logo. Everything else stays neutral.
+- PHP categories carry a small colour dot from the same blue ramp as the Analisis charts (`--php-ramp-1..4`, Sangat Baik to Buruk), always next to the label (`CategoryBadge`, `CategoryDot`).
+- The font (Instrument Sans) is bundled with the app, so pages make no requests to outside font services.
+- Empty lists and pages explain what will appear there and offer the first step (`EmptyState`); "no results" is shown instead when a search or filter is active.
+- On phones the page carries its own title; the top bar shows the app name on top-level pages and a back link (named after the parent page) on the others.
+
 ## Data model
 
 ```
@@ -53,7 +61,7 @@ Location (master)
 ## Pages
 
 1. **Login** and forgot password. No register page.
-2. **Beranda:** greeting with an Input pemeriksaan button; totals of the user's own data (respondents, examinations and how many this month, photos, locations that have respondents), each linking to its list; average PHP Index with its category and how the PHP data points spread over the four categories; the five most recently recorded examinations. Admins see the totals for everyone.
+2. **Beranda:** greeting with an Input pemeriksaan button; totals of the user's own data (respondents, examinations and how many this month, photos, locations that have respondents), each linking to its list; average PHP Index with its category and how the PHP data points spread over the four categories; the five most recently recorded examinations. Admins see the totals for everyone. Until the first examination is saved, a three-step "Mulai dokumentasi pertama" card replaces the summaries.
 3. **Input Pemeriksaan** (mobile-first):
    - Searchable respondent select; typing a new name creates a respondent. The respondent form (shared with the Responden page) is shown inline: empty for a new respondent, prefilled for an existing one.
    - Location select that works the same way and adds new names to the location master.
@@ -65,7 +73,7 @@ Location (master)
 6. **Responden:** datatable, shared form, detail page with examination history.
 7. **Analisis:** four charts over the PHP data points the user may see, filtered by location, date range and (admins) researcher: average PHP per location (sorted, with a dashed overall-average line), category share per location (100% stacked bars in an ordered single-hue ramp), monthly average PHP (0 to 5 scale, every month between the first and last examination), and examinations per month. Every chart has hover details and a table view with the exact values.
 8. **Master Lokasi:** CRUD with respondent counts; locations in use cannot be deleted.
-9. **Pengaturan:** profile, password, appearance; team members (admin only, with a role per member). A member who still owns respondents cannot be deleted.
+9. **Pengaturan:** profile, password, appearance; team members (admin only, with a role per member). A member who still owns respondents cannot be deleted. On phones `/settings` is a list of these pages (plus Keluar), each opening on its own with a back link; on desktop they share a side menu.
 
 ## Photos and privacy
 

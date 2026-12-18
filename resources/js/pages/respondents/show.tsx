@@ -1,5 +1,5 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/php-category';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
@@ -69,8 +69,9 @@ export default function RespondentShow({ respondent, examinations }: Props) {
                         {respondent.created_by && <p className="text-muted-foreground text-xs">Dicatat oleh {respondent.created_by.name}</p>}
                         {respondent.notes && <p className="pt-2 text-sm whitespace-pre-line">{respondent.notes}</p>}
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        <Button asChild>
+                    {/* Phones: the main action on its own row, then Ubah and Hapus side by side. */}
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                        <Button asChild className="col-span-2">
                             <Link href={examinationRoutes.create.url({ query: { respondent: respondent.id } })}>
                                 <Plus className="h-4 w-4" />
                                 Tambah pemeriksaan
@@ -119,11 +120,7 @@ export default function RespondentShow({ respondent, examinations }: Props) {
                                                         </p>
                                                         <p className="font-medium">
                                                             {formatScore(point.score)}
-                                                            {point.category && (
-                                                                <Badge variant="secondary" className="ml-2 font-normal">
-                                                                    {point.category}
-                                                                </Badge>
-                                                            )}
+                                                            {point.category && <CategoryBadge category={point.category} className="ml-2" />}
                                                         </p>
                                                     </div>
                                                 ))}

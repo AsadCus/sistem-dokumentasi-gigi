@@ -104,7 +104,7 @@ export function RespondentFormFields({ data, setData, errors, locationLabel, age
                 </FormField>
             </div>
 
-            <div className="grid grid-cols-[1fr_7rem] gap-5">
+            <div className="grid grid-cols-[minmax(0,1fr)_9.5rem] gap-x-3 gap-y-5 sm:gap-5">
                 <FormField
                     label="Tanggal lahir"
                     htmlFor="birth_date"
@@ -123,7 +123,7 @@ export function RespondentFormFields({ data, setData, errors, locationLabel, age
                     />
                 </FormField>
 
-                <FormField label="Umur" htmlFor="age" auto hint="Dihitung dari tanggal lahir, tidak bisa diubah.">
+                <FormField className="min-w-0" label="Umur" htmlFor="age" auto hint="Dihitung dari tanggal lahir, tidak bisa diubah.">
                     <Input id="age" value={age !== null ? `${age} tahun` : ''} placeholder="Otomatis" disabled readOnly />
                 </FormField>
             </div>

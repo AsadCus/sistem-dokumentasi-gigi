@@ -38,6 +38,9 @@ Read `docs/SPEC.md` before changing behavior. It is the source of truth for scop
 
 - Phones come first: the app is used mostly on phones. Design and check every page at 390 px wide before desktop: no horizontal overflow (give flex/grid children `min-w-0`, and truncating text inside buttons `min-w-0`), tap targets of at least 40 px, and nothing hidden behind the bottom navigation (`MobileBottomNav`; fixed or sticky bars sit at `bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0`).
 - Lists on phones use `DataTable`'s `mobileCard` and its "Filter" sheet instead of a table.
+- Colour: the only accent is `primary` (clinical blue). Do not hardcode hex colours in components; use the theme tokens. Show PHP categories with `CategoryBadge`/`CategoryDot` from `@/components/php-category`.
+- Lists and pages without data use `EmptyState` from `@/components/empty-state` (pass it to `DataTable` as `emptyState`): say what will appear and offer the first step.
+- On phones the top bar does not repeat the page title: pages render their own heading, and nested pages get a back link from their breadcrumbs.
 - Do not add a service worker or any offline cache: patient photos must never be stored on the device.
 
 - Routes come from Wayfinder (`@/routes/...`, `@/actions/...`); never hardcode URLs. Import route modules under an alias when the name could clash with a prop, e.g. `import respondentRoutes from '@/routes/respondents'`.

@@ -1,7 +1,7 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { type ExaminationDetail, flattenPhotos, FolderSection, PhotoThumbnails } from '@/components/examination/examination-detail';
 import { PhotoLightbox } from '@/components/examination/photo-lightbox';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge } from '@/components/php-category';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
@@ -89,11 +89,7 @@ export default function ExaminationShow({ examination, respondent, folders, phot
                         <p className="text-muted-foreground text-xs">PHP Index</p>
                         <p className="text-lg font-semibold">
                             {formatScore(examination.php_score)}
-                            {examination.php_category && (
-                                <Badge variant="secondary" className="ml-2 align-middle font-normal">
-                                    {examination.php_category}
-                                </Badge>
-                            )}
+                            {examination.php_category && <CategoryBadge category={examination.php_category} className="ml-2 align-middle" />}
                         </p>
                     </div>
                 )}

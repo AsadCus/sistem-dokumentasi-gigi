@@ -11,21 +11,27 @@ interface AuthLayoutProps {
 
 export default function AuthSimpleLayout({ children, title, description }: AuthLayoutProps) {
     return (
-        <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link href={home.url()} className="flex flex-col items-center gap-2 font-medium">
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
-                            </div>
-                            <span className="sr-only">{title}</span>
-                        </Link>
+        <div className="bg-background relative flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+            {/* A soft wash of the brand blue behind the card. */}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_70%)]"
+            />
+            <div className="relative w-full max-w-sm">
+                <Link href={home.url()} className="mb-8 flex flex-col items-center gap-3">
+                    <span className="bg-primary text-primary-foreground flex h-14 w-14 items-center justify-center rounded-2xl shadow-sm">
+                        <AppLogoIcon className="size-8 fill-current" />
+                    </span>
+                    <span className="text-center">
+                        <span className="block text-lg font-semibold tracking-tight">Dokumentasi Gigi</span>
+                        <span className="text-muted-foreground block text-sm">Foto dan PHP Index untuk penelitian</span>
+                    </span>
+                </Link>
 
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-muted-foreground text-center text-sm">{description}</p>
-                        </div>
+                <div className="bg-card rounded-2xl border p-6 shadow-sm">
+                    <div className="mb-6 space-y-1">
+                        <h1 className="text-lg font-semibold">{title}</h1>
+                        {description && <p className="text-muted-foreground text-sm">{description}</p>}
                     </div>
                     {children}
                 </div>

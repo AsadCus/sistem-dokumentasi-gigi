@@ -1,5 +1,6 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataTable } from '@/components/data-table';
+import { EmptyState } from '@/components/empty-state';
 import { FormField } from '@/components/form-field';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import respondentRoutes from '@/routes/respondents';
 import { type BreadcrumbItem, type Location, type Paginated, type TableFilters } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { LoaderCircle, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import { LoaderCircle, MapPin, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FormEventHandler, useMemo, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Lokasi', href: '/locations' }];
@@ -100,6 +101,19 @@ export default function LocationsIndex({ locations, filters }: Props) {
                     url={locationRoutes.index.url()}
                     searchPlaceholder="Cari nama atau alamat..."
                     emptyMessage="Belum ada lokasi."
+                    emptyState={
+                        <EmptyState
+                            icon={MapPin}
+                            title="Belum ada lokasi"
+                            description="Lokasi pemeriksaan (misalnya sekolah) juga bisa dibuat langsung saat mengisi responden."
+                            action={
+                                <Button onClick={() => setEditing('new')}>
+                                    <Plus className="h-4 w-4" />
+                                    Tambah lokasi
+                                </Button>
+                            }
+                        />
+                    }
                     mobileCard={(location) => (
                         <div className="flex items-center gap-3">
                             <div className="min-w-0 flex-1">

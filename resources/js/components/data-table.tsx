@@ -56,6 +56,8 @@ interface DataTableProps<T> {
     /** Buttons shown on the right of the toolbar. */
     actions?: ReactNode;
     emptyMessage?: string;
+    /** Shown instead of `emptyMessage` when there is no data at all (no search or filters active). */
+    emptyState?: ReactNode;
     onRowClick?: (row: T) => void;
     /** Extra classes per row, e.g. to highlight the selected one. */
     rowClassName?: (row: T) => string | undefined;
@@ -76,6 +78,7 @@ export function DataTable<T>({
     toolbar,
     actions,
     emptyMessage = 'Belum ada data.',
+    emptyState,
     onRowClick,
     rowClassName,
     renderRows,
@@ -117,6 +120,14 @@ export function DataTable<T>({
         .filter((column) => column.enableSorting !== false && typeof column.header === 'string' && column.id)
         .map((column) => ({ key: column.id as string, label: column.header as string }));
 
+    const narrowed = Boolean(filters.search) || activeFilterCount > 0;
+    const noResults = filters.search
+        ? `Tidak ada hasil untuk "${filters.search}".`
+        : narrowed
+          ? 'Tidak ada data yang cocok dengan filter ini.'
+          : emptyMessage;
+    const showEmptyState = !narrowed && emptyState;
+
     const sortBy = (key: string) => {
         const direction = filters.sort === key && filters.direction === 'asc' ? 'desc' : 'asc';
         update({ sort: key, direction });
@@ -125,8 +136,9 @@ export function DataTable<T>({
     return (
         <div className="min-w-0 space-y-4">
             <div className="space-y-3">
-                <div className="flex items-center gap-2 sm:gap-3">
-                    <div className="flex min-w-0 flex-1 gap-2">
+                {/* Wraps the actions onto their own line when they would squeeze the search box (e.g. while rows are selected on a phone). */}
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div className="flex min-w-[14rem] flex-1 gap-2">
                         <div className="relative w-full min-w-0 sm:max-w-xs">
                             <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={searchPlaceholder} className="pl-9" />
@@ -190,8 +202,8 @@ export function DataTable<T>({
                 data.data.length > 0 ? (
                     renderRows(data.data)
                 ) : (
-                    <div className="text-muted-foreground rounded-xl border py-16 text-center text-sm">
-                        {filters.search ? `Tidak ada hasil untuk "${filters.search}".` : emptyMessage}
+                    <div className={cn('text-muted-foreground rounded-xl border text-center text-sm', !showEmptyState && 'py-16')}>
+                        {showEmptyState || noResults}
                     </div>
                 )
             ) : (
@@ -216,8 +228,8 @@ export function DataTable<T>({
                                     </div>
                                 ))
                             ) : (
-                                <div className="text-muted-foreground rounded-xl border py-12 text-center text-sm">
-                                    {filters.search ? `Tidak ada hasil untuk "${filters.search}".` : emptyMessage}
+                                <div className={cn('text-muted-foreground rounded-xl border text-center text-sm', !showEmptyState && 'py-12')}>
+                                    {showEmptyState || noResults}
                                 </div>
                             )}
                         </div>
@@ -274,8 +286,8 @@ export function DataTable<T>({
                                     ))
                                 ) : (
                                     <TableRow className="hover:bg-transparent">
-                                        <TableCell colSpan={columns.length} className="text-muted-foreground h-24 text-center">
-                                            {filters.search ? `Tidak ada hasil untuk "${filters.search}".` : emptyMessage}
+                                        <TableCell colSpan={columns.length} className="text-muted-foreground h-24 text-center whitespace-normal">
+                                            {showEmptyState || noResults}
                                         </TableCell>
                                     </TableRow>
                                 )}
@@ -285,7 +297,12 @@ export function DataTable<T>({
                 </>
             )}
 
-            <div className="text-muted-foreground flex flex-col gap-3 text-sm md:flex-row md:items-center md:justify-between">
+            <div
+                className={cn(
+                    'text-muted-foreground flex flex-col gap-3 text-sm md:flex-row md:items-center md:justify-between',
+                    data.total === 0 && 'hidden',
+                )}
+            >
                 <p>{data.total > 0 ? `Menampilkan ${data.from}–${data.to} dari ${data.total} data` : 'Tidak ada data'}</p>
 
                 <div className="flex items-center gap-4">

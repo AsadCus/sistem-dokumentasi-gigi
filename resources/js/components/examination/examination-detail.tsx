@@ -1,6 +1,6 @@
 import { AnnotationLayer } from '@/components/examination/annotation-layer';
 import { type ViewablePhoto } from '@/components/examination/photo-lightbox';
-import { Badge } from '@/components/ui/badge';
+import { CategoryBadge, CategoryDot } from '@/components/php-category';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatScore } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -65,7 +65,12 @@ export function PhpPoints({ points, className }: { points: PhpPoint[]; className
                 <span key={index} className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs whitespace-nowrap">
                     {point.label && <span className="text-muted-foreground">{point.label}</span>}
                     <span className="font-medium">{formatScore(point.score)}</span>
-                    {point.category && <span className="text-muted-foreground">· {point.category}</span>}
+                    {point.category && (
+                        <span className="text-muted-foreground inline-flex items-center gap-1">
+                            · <CategoryDot category={point.category} />
+                            {point.category}
+                        </span>
+                    )}
                 </span>
             ))}
         </div>
@@ -93,11 +98,7 @@ export function FolderSection({ folder, onOpen }: { folder: FolderData; onOpen: 
             {folder.depth === 1 && (
                 <span className="text-muted-foreground text-sm font-normal">
                     PHP Index {formatScore(folder.php_score)}
-                    {folder.php_category && (
-                        <Badge variant="secondary" className="ml-2 font-normal">
-                            {folder.php_category}
-                        </Badge>
-                    )}
+                    {folder.php_category && <CategoryBadge category={folder.php_category} className="ml-2" />}
                 </span>
             )}
         </span>
