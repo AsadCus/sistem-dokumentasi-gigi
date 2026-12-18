@@ -42,4 +42,4 @@ else
 fi
 
 echo "Cron (hPanel > Advanced > Cron Jobs, every minute):"
-echo "  cd $APP_DIR/current && php artisan schedule:run >> /dev/null 2>&1"
+echo "  /bin/bash $APP_DIR/current/deploy/schedule.sh"
