@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExaminationController;
 use App\Http\Controllers\ExaminationPhotoController;
@@ -12,6 +13,7 @@ Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('analysis', AnalysisController::class)->name('analysis');
 
     Route::get('locations/options', [LocationController::class, 'options'])->name('locations.options');
     Route::resource('locations', LocationController::class)->only(['index', 'store', 'update', 'destroy']);

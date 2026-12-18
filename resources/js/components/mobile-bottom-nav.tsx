@@ -5,10 +5,10 @@ import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { FolderOpen, LayoutGrid, LogOut, MapPin, Menu, Plus, Settings, UserCog, Users } from 'lucide-react';
+import { BarChart3, FolderOpen, LayoutGrid, LogOut, MapPin, Menu, Plus, Settings, UserCog, Users } from 'lucide-react';
 import { type ComponentType, useState } from 'react';
 
-const MORE_URLS = ['/locations', '/settings'];
+const MORE_URLS = ['/analysis', '/locations', '/settings'];
 
 /**
  * Bottom navigation for phones, where the app is used most. The centre button starts a new examination;
@@ -69,6 +69,7 @@ export function MobileBottomNav() {
                         </SheetDescription>
                     </SheetHeader>
                     <div className="grid gap-1 px-2">
+                        <SheetLink href="/analysis" icon={BarChart3} label="Analisis" onNavigate={() => setMoreOpen(false)} />
                         <SheetLink href="/locations" icon={MapPin} label="Lokasi" onNavigate={() => setMoreOpen(false)} />
                         <SheetLink href="/settings/profile" icon={Settings} label="Pengaturan" onNavigate={() => setMoreOpen(false)} />
                         {props.auth.can.manageUsers && (

@@ -59,6 +59,7 @@ Done:
 - Private photo storage: browser compression, server re-encoding without metadata, thumbnails, authorized photo URLs, daily cleanup of unsaved uploads
 - Examination detail page with the folder tree and a photo viewer
 - Storage Data: all examinations as a table or gallery, filters (search, location, PHP category, date range, researcher for admins), side panel with photos, single and bulk delete
+- Analisis: PHP per location, category share per location, monthly trend and examinations per month (Recharts), with filters and table views
 - Edit examination: the input form reopened with everything filled in; one-transaction sync of details, folders and photos
 - Beranda: totals, average PHP Index with the category spread, and the latest examinations, scoped to the user
 - Photo markings: free-hand drawing with preset colours in the form and the photo viewer (pinch to zoom), stored separately from the untouched original, flattened JPEG download

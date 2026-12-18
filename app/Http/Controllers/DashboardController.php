@@ -26,7 +26,7 @@ class DashboardController extends Controller
 
         $points = PhpDataPoints::for($user);
         $average = (clone $points)->avg('score');
-        $countsByCategory = (clone $points)->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category');
+        $countsByCategory = (clone $points)->select('php_points.category')->selectRaw('count(*) as total')->groupBy('php_points.category')->pluck('total', 'category');
 
         return Inertia::render('dashboard', [
             'stats' => [

@@ -1,5 +1,5 @@
 import { type NavItem } from '@/types';
-import { ClipboardPlus, FolderOpen, LayoutGrid, MapPin, Users } from 'lucide-react';
+import { BarChart3, ClipboardPlus, FolderOpen, LayoutGrid, MapPin, Users } from 'lucide-react';
 
 /** Main menu, shared by the desktop sidebar and the mobile bottom navigation. */
 export const mainNavItems: NavItem[] = [
@@ -7,6 +7,7 @@ export const mainNavItems: NavItem[] = [
     { title: 'Input pemeriksaan', url: '/examinations/create', icon: ClipboardPlus },
     { title: 'Storage Data', url: '/examinations', icon: FolderOpen },
     { title: 'Responden', url: '/respondents', icon: Users },
+    { title: 'Analisis', url: '/analysis', icon: BarChart3 },
     { title: 'Lokasi', url: '/locations', icon: MapPin },
 ];
 

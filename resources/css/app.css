@@ -78,6 +78,16 @@
 
 :root {
     --background: hsl(0, 0%, 100%);
+    /* Analisis charts (validated with the dataviz palette checker). */
+    --chart-bar: #1b64be;
+    --chart-ink: #666666;
+    --chart-grid: #e7e7e7;
+    --chart-axis: #c2c2c2;
+    --chart-surface: #ffffff;
+    --php-ramp-1: #84b9f3;
+    --php-ramp-2: #338ced;
+    --php-ramp-3: #1b64be;
+    --php-ramp-4: #0e3d7e;
     --foreground: hsl(0, 0%, 3.9%);
     --card: hsl(0, 0%, 100%);
     --card-foreground: hsl(0, 0%, 3.9%);
@@ -114,6 +124,15 @@
 
 .dark {
     --background: hsl(0, 0%, 3.9%);
+    --chart-bar: #519ced;
+    --chart-ink: #9c9c9c;
+    --chart-grid: #303030;
+    --chart-axis: #474747;
+    --chart-surface: #0a0a0a;
+    --php-ramp-1: #1757ac;
+    --php-ramp-2: #257de0;
+    --php-ramp-3: #6aabf1;
+    --php-ramp-4: #b6d5f8;
     --foreground: hsl(0, 0%, 98%);
     --card: hsl(0, 0%, 3.9%);
     --card-foreground: hsl(0, 0%, 98%);
