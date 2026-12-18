@@ -1,3 +1,4 @@
+import { AnnotationLayer } from '@/components/examination/annotation-layer';
 import { type ViewablePhoto } from '@/components/examination/photo-lightbox';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -131,12 +132,15 @@ export function PhotoThumbnails({ photos, onOpen }: { photos: PhotoData[]; onOpe
             {photos.map((photo) => (
                 <button key={photo.id} type="button" onClick={() => onOpen(photo.id)} className="group text-left">
                     <div className="bg-muted aspect-[4/3] overflow-hidden rounded-lg border">
-                        <img
-                            src={photo.thumb_url}
-                            alt={photo.notes ?? 'Foto pemeriksaan'}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition group-hover:scale-105"
-                        />
+                        <div className="relative h-full w-full transition group-hover:scale-105">
+                            <img
+                                src={photo.thumb_url}
+                                alt={photo.notes ?? 'Foto pemeriksaan'}
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                            />
+                            <AnnotationLayer annotations={photo.annotations} width={photo.width ?? 0} height={photo.height ?? 0} fit="cover" />
+                        </div>
                     </div>
                     {photo.notes && <p className="mt-1 line-clamp-2 text-xs">{photo.notes}</p>}
                 </button>

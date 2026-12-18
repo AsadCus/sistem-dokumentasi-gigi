@@ -24,8 +24,16 @@ class ExaminationPhoto extends Model
         'width',
         'height',
         'notes',
+        'annotations',
         'sort_order',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'annotations' => 'array',
+        ];
+    }
 
     protected static function booted(): void
     {

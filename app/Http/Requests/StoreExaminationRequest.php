@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\ExaminationFolder;
+use App\Support\PhotoAnnotations;
 use App\Support\TemporaryPhotos;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -42,6 +43,7 @@ class StoreExaminationRequest extends FormRequest
             'photos.*.folder_key' => ['nullable', 'string', 'max:50'],
             'photos.*.notes' => ['nullable', 'string', 'max:1000'],
             'photos.*.original_name' => ['nullable', 'string', 'max:255'],
+            ...PhotoAnnotations::rules('photos.*.annotations'),
         ];
     }
 

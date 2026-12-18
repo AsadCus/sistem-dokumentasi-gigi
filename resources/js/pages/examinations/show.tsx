@@ -113,7 +113,12 @@ export default function ExaminationShow({ examination, respondent, folders, phot
                 )}
             </div>
 
-            <PhotoLightbox photos={allPhotos} index={viewing} onIndexChange={setViewing} />
+            <PhotoLightbox
+                photos={allPhotos}
+                index={viewing}
+                onIndexChange={setViewing}
+                onAnnotationsSaved={() => router.reload({ only: ['photos', 'folders'] })}
+            />
 
             <ConfirmDialog
                 open={confirmingDelete}

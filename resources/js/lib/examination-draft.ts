@@ -1,3 +1,5 @@
+import { type Annotations, hasStrokes } from '@/lib/annotations';
+
 /**
  * Client-side model of an examination being entered: a flat list of folders
  * (each pointing at its parent by key) and a flat list of photos (each pointing
@@ -18,6 +20,10 @@ export interface DraftPhoto {
     folderKey: string | null;
     file: File;
     previewUrl: string;
+    /** Natural size of the preview, known once it has loaded; needed to draw markings over it. */
+    width: number;
+    height: number;
+    annotations: Annotations | null;
     notes: string;
     status: PhotoStatus;
     progress: number;
@@ -123,6 +129,7 @@ export function draftPayload(draft: Draft) {
             folder_key: photo.folderKey,
             notes: photo.notes.trim() || null,
             original_name: photo.file.name,
+            annotations: hasStrokes(photo.annotations) ? photo.annotations : null,
         })),
     };
 }

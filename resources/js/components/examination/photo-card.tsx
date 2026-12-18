@@ -1,3 +1,4 @@
+import { AnnotationLayer } from '@/components/examination/annotation-layer';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,9 +10,10 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { hasStrokes } from '@/lib/annotations';
 import { type DraftPhoto } from '@/lib/examination-draft';
 import { cn } from '@/lib/utils';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, FolderInput, LoaderCircle, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, FolderInput, LoaderCircle, MoreVertical, PenLine, RotateCw, Trash2 } from 'lucide-react';
 
 export interface MoveTarget {
     key: string | null;
@@ -27,15 +29,42 @@ interface PhotoCardProps {
     onReorder: (direction: -1 | 1) => void;
     onRemove: () => void;
     onRetry: () => void;
+    onAnnotate: () => void;
+    onDimensions: (width: number, height: number) => void;
 }
 
-export function PhotoCard({ photo, moveTargets, error, onNotesChange, onMove, onReorder, onRemove, onRetry }: PhotoCardProps) {
+export function PhotoCard({
+    photo,
+    moveTargets,
+    error,
+    onNotesChange,
+    onMove,
+    onReorder,
+    onRemove,
+    onRetry,
+    onAnnotate,
+    onDimensions,
+}: PhotoCardProps) {
     const busy = photo.status === 'queued' || photo.status === 'uploading';
 
     return (
         <div className={cn('bg-card overflow-hidden rounded-lg border', (photo.status === 'error' || error) && 'border-destructive')}>
             <div className="bg-muted relative aspect-[4/3]">
-                <img src={photo.previewUrl} alt={photo.notes || photo.file.name} className="h-full w-full object-cover" />
+                <button type="button" onClick={onAnnotate} className="block h-full w-full" aria-label="Tandai foto">
+                    <img
+                        src={photo.previewUrl}
+                        alt={photo.notes || photo.file.name}
+                        onLoad={(event) => !photo.width && onDimensions(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
+                        className="h-full w-full object-cover"
+                    />
+                    <AnnotationLayer annotations={photo.annotations} width={photo.width} height={photo.height} fit="cover" />
+                </button>
+                {hasStrokes(photo.annotations) && (
+                    <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white">
+                        <PenLine className="h-3 w-3" />
+                        Ditandai
+                    </span>
+                )}
 
                 {busy && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/45 text-white">
@@ -66,6 +95,11 @@ export function PhotoCard({ photo, moveTargets, error, onNotesChange, onMove, on
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem onSelect={onAnnotate}>
+                            <PenLine className="h-4 w-4" />
+                            Tandai foto
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem onSelect={() => onReorder(-1)}>
                             <ArrowLeft className="h-4 w-4" />
                             Geser ke kiri

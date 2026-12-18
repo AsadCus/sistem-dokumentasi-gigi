@@ -74,6 +74,13 @@ Location (master)
 - Upload flow: each photo is uploaded on its own as soon as it is picked (`POST /photo-uploads`) to a private temporary folder of the uploading user, and the form only sends the returned tokens. Saving creates the respondent, examination, folders and photos in one transaction; if it fails, nothing is saved and no photo files remain. Uploads that are never saved are deleted daily by `photos:prune-temporary` (needs the Laravel scheduler cron on the server).
 - Accepted formats: JPG, PNG, WEBP. HEIC files that the browser cannot convert are rejected with a message asking for JPG.
 
+## Photo markings
+
+- Any photo can be marked with free-hand drawing, both in the examination form before saving and later from the photo viewer. Colours are one-tap presets (red, yellow, green, blue, black, white) with no meaning attached, plus three thicknesses, undo, redo and clear. One finger draws; two fingers zoom and pan.
+- The original photo is never changed. Markings are stored as vector strokes on the photo (`examination_photos.annotations`, coordinates relative to the image) and drawn as an overlay, which the viewer can hide.
+- Downloads ("Unduh") are always flattened: the server renders the photo with its markings into a JPEG.
+- Only users who may change the examination can mark its photos.
+
 ## Export
 
 Excel, one row per PHP data point (examination, or first-level folder), with respondent, location, date, PHP Index, category and photo count.

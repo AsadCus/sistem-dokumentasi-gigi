@@ -1,9 +1,10 @@
+import { AnnotationLayer } from '@/components/examination/annotation-layer';
 import { type ExaminationDetail, flattenPhotos, PhpPoints } from '@/components/examination/examination-detail';
 import { PhotoLightbox } from '@/components/examination/photo-lightbox';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 import examinationRoutes from '@/routes/examinations';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { CalendarDays, ExternalLink, ImageOff, MapPin, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -54,12 +55,20 @@ export function ExaminationPanel({ detail, onClose }: { detail: ExaminationDetai
                         {allPhotos.map((photo, index) => (
                             <button key={photo.id} type="button" onClick={() => setViewing(index)} className="group text-left">
                                 <div className="bg-muted aspect-[4/3] overflow-hidden rounded-md border">
-                                    <img
-                                        src={photo.thumb_url}
-                                        alt={photo.notes ?? 'Foto pemeriksaan'}
-                                        loading="lazy"
-                                        className="h-full w-full object-cover transition group-hover:scale-105"
-                                    />
+                                    <div className="relative h-full w-full transition group-hover:scale-105">
+                                        <img
+                                            src={photo.thumb_url}
+                                            alt={photo.notes ?? 'Foto pemeriksaan'}
+                                            loading="lazy"
+                                            className="h-full w-full object-cover"
+                                        />
+                                        <AnnotationLayer
+                                            annotations={photo.annotations}
+                                            width={photo.width ?? 0}
+                                            height={photo.height ?? 0}
+                                            fit="cover"
+                                        />
+                                    </div>
                                 </div>
                                 <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
                                     {[photo.location, photo.notes].filter(Boolean).join(' · ') || ' '}
@@ -84,7 +93,12 @@ export function ExaminationPanel({ detail, onClose }: { detail: ExaminationDetai
                 </Button>
             </div>
 
-            <PhotoLightbox photos={allPhotos} index={viewing} onIndexChange={setViewing} />
+            <PhotoLightbox
+                photos={allPhotos}
+                index={viewing}
+                onIndexChange={setViewing}
+                onAnnotationsSaved={() => router.reload({ only: ['selected'] })}
+            />
         </aside>
     );
 }

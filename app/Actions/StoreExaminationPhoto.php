@@ -24,7 +24,7 @@ class StoreExaminationPhoto
     public array $writtenPaths = [];
 
     /**
-     * @param  array{folder_id: ?int, notes: ?string, sort_order: int, original_name: ?string}  $attributes
+     * @param  array{folder_id: ?int, notes: ?string, sort_order: int, original_name: ?string, annotations?: ?array<string, mixed>}  $attributes
      */
     public function handle(string $temporaryPath, Examination $examination, array $attributes): ExaminationPhoto
     {
@@ -59,6 +59,7 @@ class StoreExaminationPhoto
             'width' => $width,
             'height' => $height,
             'notes' => $attributes['notes'],
+            'annotations' => $attributes['annotations'] ?? null,
             'sort_order' => $attributes['sort_order'],
         ]);
     }

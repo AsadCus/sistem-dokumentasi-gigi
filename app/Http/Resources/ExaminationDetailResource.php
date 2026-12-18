@@ -67,6 +67,9 @@ class ExaminationDetailResource extends JsonResource
             'height' => $photo->height,
             'url' => route('photos.show', $photo),
             'thumb_url' => route('photos.show', [$photo, 'thumb']),
+            'download_url' => route('photos.download', $photo),
+            'annotations_url' => route('photos.annotations.update', $photo),
+            'annotations' => $photo->annotations,
         ])->values()->all();
     }
 

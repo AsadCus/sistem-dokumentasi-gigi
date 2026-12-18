@@ -1,3 +1,4 @@
+import { xsrfToken } from '@/lib/http';
 import photoUploadRoutes from '@/routes/photo-uploads';
 import imageCompression from 'browser-image-compression';
 // The compression worker loads this script; serve it from our own build instead of the library's default CDN.
@@ -20,12 +21,6 @@ export async function compressPhoto(file: File): Promise<File> {
         // The browser could not decode it (e.g. HEIC on some browsers); let the server decide.
         return file;
     }
-}
-
-function xsrfToken(): string {
-    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-
-    return match ? decodeURIComponent(match[1]) : '';
 }
 
 /** Uploads one photo to temporary storage and resolves with its token. */

@@ -26,6 +26,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('photo-uploads', [PhotoUploadController::class, 'store'])
         ->middleware('throttle:120,1')
         ->name('photo-uploads.store');
+    Route::get('photos/{photo}/download', [ExaminationPhotoController::class, 'download'])->name('photos.download');
+    Route::put('photos/{photo}/annotations', [ExaminationPhotoController::class, 'updateAnnotations'])->name('photos.annotations.update');
     Route::get('photos/{photo}/{variant?}', [ExaminationPhotoController::class, 'show'])
         ->whereIn('variant', ['full', 'thumb'])
         ->name('photos.show');

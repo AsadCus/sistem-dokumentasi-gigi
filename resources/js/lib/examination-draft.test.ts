@@ -16,6 +16,9 @@ const photo = (key: string, folderKey: string | null): DraftPhoto => ({
     folderKey,
     file: new File(['x'], `${key}.jpg`),
     previewUrl: '',
+    width: 800,
+    height: 600,
+    annotations: null,
     notes: '',
     status: 'done',
     progress: 100,
@@ -59,10 +62,23 @@ describe('folder tree', () => {
 });
 
 describe('draftPayload', () => {
+    it('sends markings only when something was drawn', () => {
+        const stroke = { color: '#ef4444', size: 0.008, points: [[0.1, 0.1]] as [number, number][] };
+        const payload = draftPayload({
+            folders: [],
+            photos: [
+                { ...photo('a', null), annotations: { strokes: [stroke] } },
+                { ...photo('b', null), annotations: { strokes: [] } },
+            ],
+        });
+
+        expect(payload.photos.map((p) => p.annotations)).toEqual([{ strokes: [stroke] }, null]);
+    });
+
     it('only sends a PHP Index for first-level folders', () => {
         const payload = draftPayload(draft);
 
         expect(payload.folders.map((f) => f.php_score)).toEqual(['2.1', null, null, '0.8']);
-        expect(payload.photos[1]).toEqual({ token: 'token-p2', folder_key: 'atas', notes: null, original_name: 'p2.jpg' });
+        expect(payload.photos[1]).toEqual({ token: 'token-p2', folder_key: 'atas', notes: null, original_name: 'p2.jpg', annotations: null });
     });
 });

@@ -27,6 +27,7 @@ export interface FolderTreeHandlers {
     reorderPhoto: (key: string, direction: -1 | 1) => void;
     removePhoto: (key: string) => void;
     retryPhoto: (key: string) => void;
+    annotatePhoto: (key: string) => void;
 }
 
 export function PhotoGrid({ folderKey, tree }: { folderKey: string | null; tree: FolderTreeHandlers }) {
@@ -49,6 +50,8 @@ export function PhotoGrid({ folderKey, tree }: { folderKey: string | null; tree:
                     onReorder={(direction) => tree.reorderPhoto(photo.key, direction)}
                     onRemove={() => tree.removePhoto(photo.key)}
                     onRetry={() => tree.retryPhoto(photo.key)}
+                    onAnnotate={() => tree.annotatePhoto(photo.key)}
+                    onDimensions={(width, height) => tree.updatePhoto(photo.key, { width, height })}
                 />
             ))}
         </div>

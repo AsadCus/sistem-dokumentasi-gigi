@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Examination;
 use App\Models\Respondent;
 use App\Models\User;
+use App\Support\PhotoAnnotations;
 use App\Support\TemporaryPhotos;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -47,6 +48,7 @@ class CreateExamination
                         'notes' => $photo['notes'] ?? null,
                         'sort_order' => $order,
                         'original_name' => $photo['original_name'] ?? null,
+                        'annotations' => PhotoAnnotations::normalize($photo['annotations'] ?? null),
                     ]);
                 }
 

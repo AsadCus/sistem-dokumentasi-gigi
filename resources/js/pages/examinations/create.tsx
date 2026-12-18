@@ -1,5 +1,6 @@
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { AddPhotoButtons } from '@/components/examination/add-photo-buttons';
+import { AnnotationEditor } from '@/components/examination/annotation-editor';
 import { FolderCard, type FolderTreeHandlers, PhotoGrid } from '@/components/examination/folder-card';
 import { type MoveTarget } from '@/components/examination/photo-card';
 import { FormField } from '@/components/form-field';
@@ -54,6 +55,8 @@ export default function ExaminationCreate({ respondent: preselected, folderNameS
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
     const [folderToRemove, setFolderToRemove] = useState<DraftFolder | null>(null);
+    const [annotatingKey, setAnnotatingKey] = useState<string | null>(null);
+    const annotating = draft.photos.find((photo) => photo.key === annotatingKey) ?? null;
     const startedUploads = useRef(new Set<string>());
 
     const existing = choice && 'existing' in choice ? choice.existing : null;
@@ -126,6 +129,9 @@ export default function ExaminationCreate({ respondent: preselected, folderNameS
             folderKey,
             file,
             previewUrl: URL.createObjectURL(file),
+            width: 0,
+            height: 0,
+            annotations: null,
             notes: '',
             status: 'queued',
             progress: 0,
@@ -202,6 +208,7 @@ export default function ExaminationCreate({ respondent: preselected, folderNameS
             setDraft((current) => ({ ...current, photos: moveWithinGroup(current.photos, key, direction, (a, b) => a.folderKey === b.folderKey) })),
         removePhoto,
         retryPhoto: (key) => updatePhoto(key, { status: 'queued', progress: 0, error: null }),
+        annotatePhoto: setAnnotatingKey,
     };
 
     // ---- submit -----------------------------------------------------------------
@@ -405,6 +412,17 @@ export default function ExaminationCreate({ respondent: preselected, folderNameS
                     </div>
                 </div>
             </form>
+
+            <AnnotationEditor
+                open={annotating !== null}
+                imageUrl={annotating?.previewUrl ?? ''}
+                initial={annotating?.annotations ?? null}
+                onClose={() => setAnnotatingKey(null)}
+                onSave={(annotations) => {
+                    if (annotating) updatePhoto(annotating.key, { annotations });
+                    setAnnotatingKey(null);
+                }}
+            />
 
             <ConfirmDialog
                 open={folderToRemove !== null}
