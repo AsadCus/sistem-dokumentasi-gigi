@@ -15,6 +15,24 @@ Every push to `main` runs the tests (SQLite and MariaDB). When they pass, GitHub
 
 For a subdomain such as `gigi.example.com`, Hostinger's web root is `~/domains/example.com/public_html/gigi`; use that as the web root and a folder like `~/domains/example.com/gigi-app` as the app folder.
 
+## Deploying on the server itself (no GitHub secrets)
+
+When the server is managed through the Hostinger API (the Hostinger connector runs commands on the account) or over SSH, a release can be built on the server instead of in CI:
+
+```bash
+BUILD_PHP_DIR=/opt/alt/php83/usr/bin PHP_BIN=/opt/alt/php82/usr/bin/php \
+  bash ~/apps/gigi/repo/deploy/deploy-on-server.sh ~/apps/gigi
+```
+
+`deploy-on-server.sh` fetches `origin/main` into `~/apps/gigi/repo`, builds with PHP 8.3 (the dev tools need it) and activates with the website's PHP (8.2 on a plan whose websites share one version; OpenSpout is pinned to 4.28 for that reason). It builds under the app folder rather than `/tmp` (mounted noexec on Hostinger) and runs Tailwind single-threaded (the account's process limit stops its thread pool). Run it in the background and read `~/apps/gigi/deploy.log`: a build takes a few minutes.
+
+Notes from the first deploy on Hostinger:
+
+- Put the app folder in the home folder (`~/apps/<name>`), not in `~/domains/<domain>/`, which Hostinger marks `DO_NOT_UPLOAD_HERE`.
+- A subdomain's folder can be a symlink to `current/public`; Hostinger serves it.
+- Subdomains use the main domain's PHP version; it cannot be set per subdomain.
+- Hostinger's CDN is on by default. Pages are sent with `Cache-Control: private` (photos too), so the CDN does not store them.
+
 ## One-time setup
 
 ### 1. hPanel
