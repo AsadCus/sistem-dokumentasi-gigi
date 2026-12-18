@@ -11,13 +11,12 @@
 #
 # Usage: activate-release.sh <app_dir> <release_id> <archive.tar.gz>
 # release_id: <UTC yyyymmddHHMMSS>-<short sha>, e.g. 20261218093000-8efd711
-# PHP_BIN overrides the PHP command (Hostinger: e.g. /opt/alt/php84/usr/bin/php).
+# PHP_BIN overrides the PHP binary; otherwise deploy/php picks the account's PHP 8.3+.
 set -euo pipefail
 
 APP_DIR=${1:?app dir}
 RELEASE_ID=${2:?release id}
 ARCHIVE=${3:?archive}
-PHP=${PHP_BIN:-php}
 
 SHARED="$APP_DIR/shared"
 RELEASE="$APP_DIR/releases/$RELEASE_ID"
@@ -27,14 +26,15 @@ if [ ! -f "$SHARED/.env" ]; then
     exit 1
 fi
 
-"$PHP" -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' \
-    || { echo "PHP 8.3+ needed, $("$PHP" -r 'echo PHP_VERSION;') found. Set PHP_BIN." >&2; exit 1; }
-
 rm -rf "$RELEASE"
 mkdir -p "$RELEASE"
 tar -xzf "$ARCHIVE" -C "$RELEASE"
 chmod 755 "$RELEASE"
 rm -f "$ARCHIVE"
+
+# PHP 8.3+ as the account selected it (see deploy/php); PHP_BIN overrides it.
+PHP="$RELEASE/deploy/php"
+echo "Using $("$PHP" -r 'echo PHP_BINARY, " ", PHP_VERSION;')"
 
 ln -sfn "$SHARED/storage" "$RELEASE/storage"
 ln -sfn "$SHARED/.env" "$RELEASE/.env"
@@ -49,5 +49,7 @@ mv -Tf "$APP_DIR/current.next" "$APP_DIR/current"
 
 # Keep the 3 newest releases (ids start with a UTC timestamp, so name order is age order).
 find "$APP_DIR/releases" -mindepth 1 -maxdepth 1 -type d | sort | head -n -3 | xargs -r rm -rf
+# Archives left behind by deploys that stopped before unpacking.
+find "$APP_DIR/releases" -mindepth 1 -maxdepth 1 -name '*.tar.gz' -delete
 
 echo "Live: release $RELEASE_ID"

@@ -29,6 +29,7 @@ Notes from the first deploy on Hostinger:
 
 - Put the app folder in the home folder (`~/apps/<name>`), not in `~/domains/<domain>/`, which Hostinger marks `DO_NOT_UPLOAD_HERE`.
 - A subdomain's folder can be a symlink to `current/public`; Hostinger serves it.
+- After changing PHP in hPanel, SSH and cron sessions can keep the old `php` for a while (CageFS). Deploys and the scheduler therefore run PHP through `deploy/php`, which falls back to the alt-php binary of the version selected in hPanel. The cron entry is `cd ~/apps/gigi/current && bash deploy/php artisan schedule:run`.
 - Subdomains use the main domain's PHP version; it cannot be set per subdomain. Changing the version in hPanel resets extensions and php.ini options to defaults, so set them again in the same step.
 - Hostinger's CDN is on by default. Pages are sent with `Cache-Control: private` (photos too), so the CDN does not store them.
 
@@ -110,7 +111,7 @@ It asks for name, email and password; that account then adds the researchers und
 hPanel > Advanced > Cron Jobs, every minute (it removes photo uploads that were never saved, once a day):
 
 ```
-cd /home/u123456789/domains/<domain>/app/current && php artisan schedule:run >> /dev/null 2>&1
+cd /home/u123456789/apps/<name>/current && bash deploy/php artisan schedule:run >> /dev/null 2>&1
 ```
 
 ### 6. Check

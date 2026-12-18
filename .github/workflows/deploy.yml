@@ -39,6 +39,10 @@ jobs:
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     environment: production
+    # bash -eo pipefail: a failure inside "ssh ... | tee" must fail the step.
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Checkout the tested commit
@@ -114,7 +118,7 @@ jobs:
           scp "${OPTS[@]}" -P "$SSH_PORT" "$RUNNER_TEMP/release.tar.gz" "$SSH_USER@$SSH_HOST:$ARCHIVE" 2> "$ERR" \
             || fail "Upload failed"
           ssh "${OPTS[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-            "PHP_BIN='${PHP_BIN:-php}' bash -s -- '$DEPLOY_PATH' '$RELEASE_ID' '$ARCHIVE'" \
+            "PHP_BIN='${PHP_BIN:-}' bash -s -- '$DEPLOY_PATH' '$RELEASE_ID' '$ARCHIVE'" \
             < deploy/activate-release.sh 2>&1 | tee "$ERR" \
             || fail "Activation on the server failed"
 

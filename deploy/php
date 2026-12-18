@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Runs PHP 8.3+ in the version chosen for the hosting account, for deploys and cron:
+#   1. PHP_BIN when it is set;
+#   2. `php` when it is 8.3 or newer;
+#   3. CloudLinux's alt-php for the version selected in hPanel (~/.cl.selector/defaults.cfg), then the
+#      newest alt-php 8.x. After the version changes in hPanel, SSH and cron sessions can keep the old
+#      `php` for a while (CageFS), which would otherwise break migrations and the scheduler.
+set -euo pipefail
+
+supported() { "$1" -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' >/dev/null 2>&1; }
+
+if [ -n "${PHP_BIN:-}" ]; then
+    exec "$PHP_BIN" "$@"
+fi
+if supported php; then
+    exec php "$@"
+fi
+
+SELECTED=$(sed -n 's/^php = \([0-9]\)\.\([0-9]*\)$/\1\2/p' "$HOME/.cl.selector/defaults.cfg" 2>/dev/null | head -n 1 || true)
+for candidate in ${SELECTED:+"/opt/alt/php$SELECTED/usr/bin/php"} $(printf '%s\n' /opt/alt/php8*/usr/bin/php | sort -r); do
+    if [ -x "$candidate" ] && supported "$candidate"; then
+        exec "$candidate" "$@"
+    fi
+done
+
+echo "No PHP 8.3+ found. Set PHP_BIN to a PHP 8.3+ binary." >&2
+exit 1
