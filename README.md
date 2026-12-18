@@ -59,6 +59,7 @@ Done:
 - Private photo storage: browser compression, server re-encoding without metadata, thumbnails, authorized photo URLs, daily cleanup of unsaved uploads
 - Examination detail page with the folder tree and a photo viewer
 - Storage Data: all examinations as a table or gallery, filters (search, location, PHP category, date range, researcher for admins), side panel with photos, single and bulk delete
+- Beranda: totals, average PHP Index with the category spread, and the latest examinations, scoped to the user
 - Photo markings: free-hand drawing with preset colours in the form and the photo viewer (pinch to zoom), stored separately from the untouched original, flattened JPEG download
 - Phones first: bottom navigation, card lists with a Filter sheet, compact header with a back button, installable to the home screen (manifest and icons, no offline cache)
 

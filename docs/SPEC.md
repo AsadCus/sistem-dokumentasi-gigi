@@ -53,7 +53,7 @@ Location (master)
 ## Pages
 
 1. **Login** and forgot password. No register page.
-2. **Beranda:** totals (respondents, examinations, photos, locations), average PHP Index, latest uploads.
+2. **Beranda:** greeting with an Input pemeriksaan button; totals of the user's own data (respondents, examinations and how many this month, photos, locations that have respondents), each linking to its list; average PHP Index with its category and how the PHP data points spread over the four categories; the five most recently recorded examinations. Admins see the totals for everyone.
 3. **Input Pemeriksaan** (mobile-first):
    - Searchable respondent select; typing a new name creates a respondent. The respondent form (shared with the Responden page) is shown inline: empty for a new respondent, prefilled for an existing one.
    - Location select that works the same way and adds new names to the location master.
