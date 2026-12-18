@@ -23,6 +23,10 @@ trap 'rmdir "$LOCK"' EXIT
 git -C "$REPO" fetch --quiet origin
 git -C "$REPO" checkout --quiet --detach "$REF"
 
+# Build under the app folder: shared hosts often mount /tmp noexec, which stops esbuild (Vite).
+export TMPDIR="$APP_DIR/build-tmp"
+mkdir -p "$TMPDIR"
+
 RELEASE_ID="$(date -u +%Y%m%d%H%M%S)-$(git -C "$REPO" rev-parse --short HEAD)"
 ARCHIVE="$APP_DIR/releases/$RELEASE_ID.tar.gz"
 
