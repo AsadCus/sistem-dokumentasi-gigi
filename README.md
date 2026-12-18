@@ -12,7 +12,7 @@ See [docs/SPEC.md](docs/SPEC.md) for scope, the data model and its rules.
 
 ## Local setup
 
-Requirements: PHP 8.2+, Composer, Node 20+.
+Requirements: PHP 8.3+, Composer, Node 20+.
 
 ```bash
 composer install

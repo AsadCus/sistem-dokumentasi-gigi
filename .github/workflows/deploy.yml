@@ -10,7 +10,8 @@ name: deploy
 #   SSH_PRIVATE_KEY   private half of a key whose public half is added in hPanel > SSH Access
 #   SSH_KNOWN_HOSTS   output of: ssh-keyscan -p 65002 <SSH_HOST>
 #   DEPLOY_PATH       app folder outside public_html, e.g. /home/u123456789/apps/gigi
-# Optional repository variable PHP_BIN: the website's PHP binary (e.g. /opt/alt/php82/usr/bin/php), so
+# Optional repository variable PHP_BIN: only when `php` over SSH is older than 8.3 (on Hostinger it follows
+# the version chosen in hPanel), e.g. /opt/alt/php84/usr/bin/php, so
 # migrations and caches run on the same version as the site.
 # See docs/DEPLOYMENT.md.
 
@@ -48,7 +49,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           tools: composer:v2
           coverage: none
 

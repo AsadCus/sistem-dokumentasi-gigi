@@ -101,7 +101,7 @@ Dates are real Excel dates shown as dd/mm/yyyy. Each export is recorded in the a
 
 ## Hosting
 
-Hostinger shared hosting with MySQL (MariaDB), PHP 8.3, deployed from GitHub Actions over SSH after the tests pass; details in [DEPLOYMENT.md](DEPLOYMENT.md). The code runs outside the web root, photos stay in shared private storage across releases, and production refuses commands that would wipe the database. There is no public registration: the first admin is created on the server with `php artisan users:create-admin`.
+Hostinger shared hosting with MySQL (MariaDB), PHP 8.4, deployed from GitHub Actions over SSH after the tests pass; details in [DEPLOYMENT.md](DEPLOYMENT.md). The code runs outside the web root, photos stay in shared private storage across releases, and production refuses commands that would wipe the database. There is no public registration: the first admin is created on the server with `php artisan users:create-admin`.
 
 ## Out of scope for now
 

@@ -4,8 +4,8 @@
 # For hosts where the release is not built in CI, e.g. a deploy started through the hosting API.
 #
 # Usage: deploy-on-server.sh <app_dir> [ref, default origin/main]
-#   BUILD_PHP_DIR  folder with the PHP used for the build (dev tools need 8.3+),
-#                  e.g. /opt/alt/php83/usr/bin on Hostinger
+#   BUILD_PHP_DIR  folder with a PHP 8.3+ binary for the build, only if `php` is older,
+#                  e.g. /opt/alt/php84/usr/bin on Hostinger
 #   PHP_BIN        PHP for migrations and caches; use the same version as the website
 set -euo pipefail
 

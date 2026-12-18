@@ -11,7 +11,7 @@
 #
 # Usage: activate-release.sh <app_dir> <release_id> <archive.tar.gz>
 # release_id: <UTC yyyymmddHHMMSS>-<short sha>, e.g. 20261218093000-8efd711
-# PHP_BIN overrides the PHP command (Hostinger: e.g. /opt/alt/php83/usr/bin/php).
+# PHP_BIN overrides the PHP command (Hostinger: e.g. /opt/alt/php84/usr/bin/php).
 set -euo pipefail
 
 APP_DIR=${1:?app dir}
@@ -27,8 +27,8 @@ if [ ! -f "$SHARED/.env" ]; then
     exit 1
 fi
 
-"$PHP" -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);' \
-    || { echo "PHP 8.2+ needed, $("$PHP" -r 'echo PHP_VERSION;') found. Set PHP_BIN." >&2; exit 1; }
+"$PHP" -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' \
+    || { echo "PHP 8.3+ needed, $("$PHP" -r 'echo PHP_VERSION;') found. Set PHP_BIN." >&2; exit 1; }
 
 rm -rf "$RELEASE"
 mkdir -p "$RELEASE"
